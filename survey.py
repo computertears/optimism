@@ -202,7 +202,7 @@ def color_tip(n):
 from browser import document as d,window as w, timer
 import json
 target=d['screen']
-store_key='optimism-static-v1'
+store_key='optimism-send-live1-optimism-msu.duckdns.org'
 def read():
     try:return json.loads(w.localStorage.getItem(store_key) or '{}')
     except Exception:return {}
@@ -263,6 +263,9 @@ def start():
         if age<18:
             w.alert('Исследование рассчитано на участников от 18 лет.')
             return
+        state['profile']={k:f.select_one('[name='+k+']:checked' if k in ('course','gender') else '[name='+k+']').value.strip() for k in ('age','course','gender','direction','family','work','child_count')}
+        state['id']=str(w.crypto.randomUUID()).replace('-','')
+        state['consent']=VERSION
         show(0)
     target.select_one('form').bind('submit',accept)
     bind('exit',home)
@@ -345,12 +348,52 @@ def results():
     for label,colors in c['rows']:
         out+='<div class="swatches"><span>'+label+'</span>'+''.join(f'<i style="background:{color}" title="{name}"></i>' for color,name in colors)+'</div>'
     out+=' <small>'+c['explanation']+'</small></section><section class="story"><h2>Как связаны Ваши ответы</h2>'
-    out+=''.join('<p>'+t+'</p>' for t in narrative(rows))+'</section><small>Это ознакомительный отчёт. Результаты не являются диагнозом. Ответы не отправлены исследователю.</small>'
-    mount('report',out+'<p><button id="erase" class="light">Удалить ответы</button></p>')
+    out+=''.join('<p>'+t+'</p>' for t in narrative(rows))+'</section><small>Результаты не являются диагнозом.</small><aside id="receipt" role="status"></aside><button id="submitData">Отправить ответы исследователю</button><small></small>'
+    mount('report',out+'<p><button id="erase" class="light">Удалить с устройства</button></p>')
     save(9)
+    submission()
     bind('erase',remove)
     bind('exit',home)
     bind('print',lambda:w.print())
+
+VERSION='live1'
+API='https://optimism-msu.duckdns.org'
+from browser import ajax
+
+def submission():
+    receipt=d['receipt']
+    button=d['submitData']
+    def confirmed():
+        button.hidden=True
+        receipt.text='Анкета получена исследователем. Спасибо!'
+    if state.get('sent'):
+        confirmed()
+        return
+    receipt.text='Ответы ещё не отправлены. Для участия отправьте анкету кнопкой ниже.'
+    def send():
+        if button.disabled or state.get('sent'):return
+        button.disabled=True
+        receipt.text='Отправляем анкету…'
+        def complete(req):
+            try:
+                accepted=req.status==200 and json.loads(req.text).get('saved') is True
+            except Exception:
+                accepted=False
+            if accepted:
+                state['sent']=True
+                if read().get('id')==state['id']:save(9)
+                confirmed()
+            else:
+                button.disabled=False
+                receipt.text='Сервер не подтвердил получение. Проверьте соединение и повторите отправку.'
+        def timeout():
+            if not state.get('sent'):
+                button.disabled=False
+                receipt.text='Нет подтверждения от сервера. Повторите отправку.'
+        body={k:state[k] for k in ('id','profile','answers','consent')}
+        ajax.post(API+'/collect.php?action=submit',data=json.dumps(body,ensure_ascii=False),
+                  headers={'Content-Type':'application/json'},timeout=20,ontimeout=timeout,oncomplete=complete)
+    bind('submitData',send)
 
 level=(len(a)-int('q0_1' in a)+len(palette_clicks(a.get('q0_1',''))))*5//202
 home()
