@@ -48,3 +48,44 @@ def analyze(data,codes):
             result.append([l,len(vals),mean([i==j for i,j in vals]),1-mean([metric(i,j) for i,j in vals])/expected if expected else None])
     if result:add('Эксперты A и B · взвешенная κ для баллов, обычная κ для групп',pd.DataFrame(result,columns=['Поле','Пар','Совпадение','κ']))
     return tables
+
+
+def analyze_csv(source, destination):
+    """Build a local aggregate report from the raw cabinet export."""
+    import csv
+    from html import escape
+    data = []
+    with open(source, encoding='utf-8-sig', newline='') as stream:
+        reader = csv.DictReader(stream, delimiter=';')
+        if not set(FIELDS).issubset(reader.fieldnames or []):
+            raise ValueError('Нужен исходный CSV кабинета со всеми полями q0_1 … q8_18.')
+        for line, row in enumerate(reader, 2):
+            answers = {k: (row[k] or '').strip() for k in FIELDS}
+            if not all(answers.values()):
+                raise ValueError(f'В строке {line} есть пропуски.')
+            data.append(answers)
+    if len(data) < 3:
+        raise ValueError('Для отчёта нужны хотя бы три завершённые анкеты.')
+    tables = analyze(data, [])
+    with open(destination, 'x', encoding='utf-8') as out:
+        out.write('<!doctype html><html lang="ru"><meta charset="utf-8">'
+                  '<title>Статистика исследования</title><style>'
+                  'body{font:16px/1.5 system-ui;color:#183d39;margin:4%}'
+                  'table{border-collapse:collapse}th,td{padding:6px 12px;border:1px solid #dce5df}'
+                  'tr:nth-child(even){background:#f2f7f5}section{overflow:auto}</style>'
+                  f'<h1>Статистика исследования</h1><p>Завершённых анкет — {len(data)}</p>')
+        for title, table in tables:
+            out.write(f'<h2>{escape(title)}</h2><section>{table}</section>')
+        out.write('</html>')
+
+
+if __name__ == '__main__':
+    import argparse
+    cli = argparse.ArgumentParser(description=analyze_csv.__doc__)
+    cli.add_argument('source', help='responses.csv')
+    cli.add_argument('destination', help='statistics.html')
+    args = cli.parse_args()
+    try:
+        analyze_csv(args.source, args.destination)
+    except (OSError, ValueError) as error:
+        cli.error(str(error))
