@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1270" viewBox="0 0 1760 1270" role="img" aria-labelledby="title description"><title id="title">Архитектура исследования</title><desc id="description">GitHub Pages отдаёт файлы в браузер. Отправка анкет в Cludex отключена. Кабинет читает MySQL. Отдельная версия Flask не запущена на Pages.</desc>
+<rect x="0" y="0" width="1760" height="1270" rx="0" fill="#F2F5F4" stroke="none"/>
+<text x="46" y="45" fill="#006D5F" font-size="17" font-family="Arial,sans-serif" font-weight="700">ЭМОЦИИ И ВЗГЛЯД НА ЖИЗНЬ     /     ТЕХНИЧЕСКАЯ СХЕМА</text>
+<text x="44" y="103" fill="#132F36" font-size="48" font-family="Arial,sans-serif" font-weight="700">Архитектура исследования</text>
+<rect x="1245" y="42" width="470" height="42" rx="10" fill="#FFF0D9" stroke="none"/>
+<text x="1372.331787109375" y="70" fill="#9C460A" font-size="19" font-family="Arial,sans-serif" font-weight="700">Приём анкет отключён</text>
+<text x="46" y="144" fill="#405C62" font-size="24" font-family="Arial,sans-serif" font-weight="400">Где выполняется код и как перемещаются данные</text>
+<path d="M1035 136 L1091 136" stroke="#006D5F" stroke-width="3" stroke-dasharray="none"/>
+<polygon fill="#006D5F" points="1091,136 1078,143 1078,129"/>
+<text x="1105" y="143" fill="#006D5F" font-size="19" font-family="Arial,sans-serif" font-weight="700">Работает</text>
+<path d="M1247 136 L1304 136" stroke="#9C460A" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon fill="#9C460A" points="1304,136 1291,143 1291,129"/>
+<text x="1319" y="143" fill="#9C460A" font-size="19" font-family="Arial,sans-serif" font-weight="700">Подготовлено, но не включено</text>
+<rect x="44" y="180" width="422" height="451" rx="20" fill="#FFFFFF" stroke="#C7D9D7"/>
+<rect x="66" y="201" width="46" height="36" rx="10" fill="#DEF3EB" stroke="none"/>
+<text x="77.876953125" y="226" fill="#006D5F" font-size="20" font-family="Arial,sans-serif" font-weight="700">01</text>
+<text x="126" y="228" fill="#132F36" font-size="26" font-family="Arial,sans-serif" font-weight="700">GitHub Pages</text>
+<text x="68" y="270" fill="#405C62" font-size="19" font-family="Consolas,monospace" font-weight="700">computertears.github.io/optimism/</text>
+<text x="68" y="320" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">index.html  +  style.css</text>
+<text x="68" y="350" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Страница, формы, стили и анимация.</text>
+<text x="68" y="407" fill="#006D5F" font-size="21.314387211367674" font-family="Consolas,monospace" font-weight="700">brython.js  +  brython_stdlib.js</text>
+<text x="68" y="437" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Среда для выполнения Python</text>
+<text x="68" y="464" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">в браузере участника.</text>
+<text x="68" y="505" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">survey.py</text>
+<text x="68" y="535" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Готовый код анкеты с вопросами,</text>
+<text x="68" y="562" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">ключами и правилами отчёта.</text>
+<rect x="64" y="575" width="382" height="42" rx="10" fill="#DEF3EB" stroke="none"/>
+<text x="141.468505859375" y="603" fill="#006D5F" font-size="19" font-family="Arial,sans-serif" font-weight="700">Хостинг раздаёт файлы</text>
+<path d="M466 367 L578 367" stroke="#006D5F" stroke-width="3" stroke-dasharray="none"/>
+<polygon fill="#006D5F" points="578,367 565,374 565,360"/>
+<text x="494.138427734375" y="345" fill="#006D5F" font-size="17" font-family="Arial,sans-serif" font-weight="700">HTTPS</text>
+<text x="494.462158203125" y="398" fill="#405C62" font-size="17" font-family="Arial,sans-serif" font-weight="400">файлы</text>
+<rect x="578" y="180" width="510" height="451" rx="20" fill="#FFFFFF" stroke="#C7D9D7"/>
+<rect x="600" y="201" width="46" height="36" rx="10" fill="#DEF3EB" stroke="none"/>
+<text x="611.876953125" y="226" fill="#006D5F" font-size="20" font-family="Arial,sans-serif" font-weight="700">02</text>
+<text x="660" y="228" fill="#132F36" font-size="26" font-family="Arial,sans-serif" font-weight="700">Браузер участника</text>
+<text x="602" y="270" fill="#006D5F" font-size="21" font-family="Consolas,monospace" font-weight="700">survey.py  ·  Python через Brython</text>
+<text x="602" y="319" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">start() → show() → progress()</text>
+<text x="602" y="349" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Вводная форма, 9 разделов, 196 полей.</text>
+<text x="602" y="376" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Шкала прогресса учитывает 202 действия.</text>
+<text x="602" y="411" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">save()  ↔  read()</text>
+<text x="602" y="441" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Черновик ответов и номер раздела</text>
+<text x="602" y="468" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">остаются в localStorage этого браузера.</text>
+<text x="602" y="506" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">report() → chart() + narrative()</text>
+<text x="602" y="536" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Баллы, график и текст. color_result()</text>
+<text x="602" y="563" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">обрабатывает порядок цветов отдельно.</text>
+<rect x="598" y="575" width="470" height="42" rx="10" fill="#DEF3EB" stroke="none"/>
+<text x="651.985107421875" y="603" fill="#006D5F" font-size="19" font-family="Arial,sans-serif" font-weight="700">results() → печать или PDF в браузере</text>
+<rect x="1287" y="180" width="429" height="451" rx="20" fill="#FFFFFF" stroke="#C7D9D7"/>
+<rect x="1309" y="201" width="46" height="36" rx="10" fill="#DEF3EB" stroke="none"/>
+<text x="1320.876953125" y="226" fill="#006D5F" font-size="20" font-family="Arial,sans-serif" font-weight="700">03</text>
+<text x="1369" y="228" fill="#132F36" font-size="26" font-family="Arial,sans-serif" font-weight="700">Сервер Cludex</text>
+<text x="1311" y="270" fill="#405C62" font-size="21" font-family="Consolas,monospace" font-weight="700">optimism-msu.duckdns.org</text>
+<text x="1311" y="319" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">collect.php  ·  PHP 8.4</text>
+<text x="1311" y="349" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Проверяет вход и сессию. Приём</text>
+<text x="1311" y="376" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">POST ?action=submit заблокирован.</text>
+<text x="1311" y="411" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">study-private.php</text>
+<text x="1311" y="441" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Закрытый файл вне каталога сайта.</text>
+<text x="1311" y="468" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Хеш пароля, доступ к БД, флаг приёма.</text>
+<rect x="1308" y="482" width="387" height="128" rx="13" fill="#DEF3EB" stroke="none"/>
+<text x="1330" y="515" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">MySQL  ·  optimism_pilot</text>
+<text x="1330" y="550" fill="#132F36" font-size="21" font-family="Arial,sans-serif" font-weight="700">Таблица responses</text>
+<text x="1330" y="581" fill="#405C62" font-size="19" font-family="Arial,sans-serif" font-weight="400">id  ·  время UTC  ·  JSON анкеты</text>
+<path d="M1088 362 L1287 362" stroke="#9C460A" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon fill="#9C460A" points="1287,362 1274,369 1274,355"/>
+<text x="1115.525390625" y="310" fill="#9C460A" font-size="20" font-family="Consolas,monospace" font-weight="700">submission.py</text>
+<text x="1127.9814453125" y="338" fill="#9C460A" font-size="18" font-family="Arial,sans-serif" font-weight="700">POST с JSON</text>
+<text x="1106.63720703125" y="398" fill="#9C460A" font-size="18" font-family="Arial,sans-serif" font-weight="700">Ответы не уходят</text>
+<text x="1145.22119140625" y="423" fill="#9C460A" font-size="18" font-family="Arial,sans-serif" font-weight="400">на сервер</text>
+<rect x="44" y="673" width="608" height="176" rx="18" fill="#FFFFFF" stroke="#C7D9D7"/>
+<text x="68" y="712" fill="#132F36" font-size="24" font-family="Arial,sans-serif" font-weight="700">Подготовка сборки на компьютере</text>
+<text x="68" y="753" fill="#9C460A" font-size="22" font-family="Consolas,monospace" font-weight="700">connect.py  +  submission.py</text>
+<text x="68" y="783" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Создают вариант index.html и survey.py с отправкой.</text>
+<text x="68" y="810" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Эта сборка пока не опубликована на GitHub Pages.</text>
+<path d="M251 673 L251 631" stroke="#9C460A" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon fill="#9C460A" points="251,631 258,644 244,644"/>
+<rect x="759" y="673" width="957" height="176" rx="18" fill="#FFFFFF" stroke="#C7D9D7"/>
+<text x="785" y="712" fill="#132F36" font-size="25" font-family="Arial,sans-serif" font-weight="700">Кабинет исследователя</text>
+<text x="785" y="752" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">/collect.php  ·  браузер → сервер</text>
+<text x="785" y="782" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Вход по паролю, список и просмотр ответов.</text>
+<text x="785" y="809" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Выгрузка CSV доступна после входа.</text>
+<path d="M1250 759 L1312 759" stroke="#006D5F" stroke-width="3" stroke-dasharray="none"/>
+<polygon fill="#006D5F" points="1312,759 1299,766 1299,752"/>
+<text x="1263.522705078125" y="741" fill="#006D5F" font-size="17" font-family="Arial,sans-serif" font-weight="700">CSV</text>
+<text x="1330" y="752" fill="#006D5F" font-size="22" font-family="Consolas,monospace" font-weight="700">score_csv.py</text>
+<text x="1330" y="782" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Локальный пересчёт из CSV.</text>
+<text x="1330" y="809" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">На выходе id и 21 показатель.</text>
+<path d="M1312 631 L1312 649" stroke="#006D5F" stroke-width="1" stroke-dasharray="none"/>
+<path d="M1312 649 L1168 649" stroke="#006D5F" stroke-width="1" stroke-dasharray="none"/>
+<path d="M1168 649 L1168 673" stroke="#006D5F" stroke-width="3" stroke-dasharray="none"/>
+<polygon fill="#006D5F" points="1168,673 1161,660 1175,660"/>
+<text x="1340" y="658" fill="#405C62" font-size="17" font-family="Arial,sans-serif" font-weight="400">Чтение через collect.php</text>
+<text x="815.482421875" y="660" fill="#405C62" font-size="17" font-family="Arial,sans-serif" font-weight="400">Ссылка на главной странице</text>
+<path d="M799 631 L799 673" stroke="#006D5F" stroke-width="3" stroke-dasharray="none"/>
+<polygon fill="#006D5F" points="799,673 792,660 806,660"/>
+<text x="44" y="910" fill="#132F36" font-size="31" font-family="Arial,sans-serif" font-weight="700">Полная версия на Flask</text>
+<text x="453" y="908" fill="#34598B" font-size="20" font-family="Arial,sans-serif" font-weight="400">Отдельное приложение из server-python.zip. На GitHub Pages и Cludex оно не запущено.</text>
+<rect x="44" y="937" width="490" height="286" rx="18" fill="#E6EFFB" stroke="none"/>
+<rect x="559" y="937" width="606" height="286" rx="18" fill="#E6EFFB" stroke="none"/>
+<rect x="1190" y="937" width="526" height="286" rx="18" fill="#E6EFFB" stroke="none"/>
+<text x="67" y="977" fill="#34598B" font-size="24" font-family="Arial,sans-serif" font-weight="700">Браузер и веб-сервер</text>
+<text x="67" y="1018" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">main.html  +  Brython</text>
+<text x="67" y="1048" fill="#405C62" font-size="18.87301222442796" font-family="Arial,sans-serif" font-weight="400">copy.py — копирование кода, draft.py — черновик,</text>
+<text x="67" y="1075" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">meter.py — прогресс, palette.py — цвета.</text>
+<text x="67" y="1118" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">app.py  ·  Flask</text>
+<text x="67" y="1148" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Проверяет формы и права, ведёт сессии,</text>
+<text x="67" y="1175" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">возобновляет анкету по коду, выдаёт CSV.</text>
+<text x="582" y="977" fill="#34598B" font-size="24" font-family="Arial,sans-serif" font-weight="700">Расчёты и интерпретация на Python</text>
+<text x="582" y="1018" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">bank.json → methods.py → profile_text.py</text>
+<text x="582" y="1048" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Банк вопросов → ключи и баллы → график и текст.</text>
+<text x="582" y="1075" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Копии этих правил также включены в survey.py.</text>
+<text x="582" y="1118" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">analysis.py  +  delivery.py</text>
+<text x="582" y="1148" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Статистика и согласие экспертов. Отдельный модуль</text>
+<text x="582" y="1175" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">delivery.py создаёт PDF и отправляет его через SMTP.</text>
+<text x="1214" y="977" fill="#34598B" font-size="24" font-family="Arial,sans-serif" font-weight="700">Данные и обслуживание</text>
+<text x="1214" y="1018" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">app.py → SQLite / PostgreSQL</text>
+<text x="1214" y="1048" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">people — анкеты, codes — оценки экспертов,</text>
+<text x="1214" y="1075" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">mail — состояние отправки отчёта.</text>
+<text x="1214" y="1118" fill="#34598B" font-size="22" font-family="Consolas,monospace" font-weight="700">backup.py  +  reset_admin.py</text>
+<text x="1214" y="1148" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">Копии базы и смена локального пароля.</text>
+<text x="1214" y="1175" fill="#405C62" font-size="20" font-family="Arial,sans-serif" font-weight="400">test_study.py проверяет сценарии Flask.</text>
+<text x="44" y="1254" fill="#405C62" font-size="17" font-family="Arial,sans-serif" font-weight="400">Текущая конфигурация  ·  17 декабря 2026 г.</text>
+<text x="1364" y="1254" fill="#405C62" font-size="17" font-family="Consolas,monospace" font-weight="700">github.com/computertears/optimism</text>
+</svg>
