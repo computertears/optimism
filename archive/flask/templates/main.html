@@ -1,0 +1,113 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Эмоции и взгляд на жизнь · Факультет психологии МГУ</title><link rel="stylesheet" href="/static/style.css">
+{% set auto=mode in ('study','code') %}
+{% if auto %}<script src="/runtime/brython.js"></script><script src="/runtime/brython_stdlib.js"></script>{% endif %}
+<body {% if auto %}onload="brython()"{% endif %}>
+{% macro token() %}<input type=hidden name=csrf value="{{session.csrf}}">{% endmacro %}
+<header>{% if mode!='code' %}<a href="/">Факультет психологии МГУ</a>{% else %}Факультет психологии МГУ{% endif %}</header>
+<main class="{{mode}}">
+{% for m in get_flashed_messages() %}<aside>{{m}}</aside>{% endfor %}
+{% if mode=='home' %}
+<section class=hero><div><h1>Эмоции и взгляд<br>на жизнь</h1>
+<p>Здравствуйте! Меня зовут Яна Ключникова, я студентка 6-го курса факультета психологии МГУ.</p>
+<p class=audience>Приглашаю <strong>студентов экономического факультета МГУ</strong><br><strong>4–6-й курс · 1–2-й курс магистратуры</strong></p>
+<p>Когда Вы думаете о жизни после университета, что первым приходит в голову? В дипломной работе я изучаю, как наши ожидания от будущего связаны с тем, что мы чувствуем сегодня.</p>
+<p>Ваши ответы помогут мне понять, как студенты переживают этот этап. А в личном отчёте Вы увидите, как в Ваших ответах сочетаются ценности, отношение к себе и ожидания от будущего.</p>
+<div class=duration><strong>Около 30–45 минут</strong> · 9 разделов · Можно с перерывами</div>
+{% if session.id %}<a class=btn href="/study">Вернуться к анкете →</a>{% else %}<a class=btn href="/start">Принять участие &nbsp; →</a> <a class=link href="#resume">У меня есть код</a>{% endif %}</div>
+<svg viewBox="0 0 400 450" aria-hidden="true"><defs><clipPath id="arch"><path d="M10 430V200a190 190 0 0 1 380 0v230Z"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6b8a0"/><stop offset=".65" stop-color="#ffeac8"/></linearGradient></defs>
+<g clip-path="url(#arch)"><path fill="url(#sky)" d="M0 0H400V450H0Z"/><circle cx="223" cy="173" r="73" fill="#fff6d7"/>
+{% for n in range(1,7) %}<circle cx="223" cy="173" r="{{75+n*13}}" fill="none" stroke="#fff6d7" opacity=".58"/>{% endfor %}
+<path fill="#d77e5e" d="M0 220Q80 170 190 245T400 200V450H0"/>
+<path fill="#748e81" d="M0 310C130 330 270 145 400 217V450H0"/>
+<path fill="#30665e" d="M0 238C150 255 220 380 400 300V450H0"/>
+<path fill="#123d3a" d="M0 390Q140 300 240 340T400 370V450H0"/>
+<path fill="#f3cc94" d="M153 430Q329 365 187 337Q90 310 235 286Q126 311 210 331Q381 362 242 430"/></g></svg></section>
+<div class=grid>{% for l,t in [('Ваши впечатления','Здесь нет правильных ответов. Мне важно, как Вы сами видите свою жизнь.'),('Удобный темп','Если понадобится перерыв, сохраните ответы и вернитесь к ним по личному коду.'),('Личный отчёт','В конце Вы увидите график и пояснения к результатам. Отчёт можно скачать в PDF.')] %}<article><h3>{{l}}</h3>{{t}}</article>{% endfor %}</div>
+<section class=thanks><h2>Почему мне важно Ваше участие</h2>
+<p>Мне особенно хочется пригласить тех, кому интересно узнать себя лучше. Возможно, какой-то вопрос поможет Вам заметить то, о чём в обычный учебный день просто некогда задуматься.</p>
+<p>В благодарность за уделённое время я планирую разыграть призы. {% if channel %}В конце исследования Вы найдёте ссылку на канал с подробностями.{% else %}Когда условия будут готовы, я добавлю в конце исследования ссылку на канал с подробностями.{% endif %} Участие в розыгрыше добровольное. Личный отчёт Вы получите в любом случае.</p></section>
+<form id=resume method=post action="/resume">{{token()}}<h2>Продолжить по коду</h2><p>Введите код, полученный в начале исследования.</p><input name=code placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required aria-label="Личный код"> <button>Продолжить</button></form>
+{% elif mode=='start' %}
+<h1>Перед началом</h1>
+<p>Меня зовут Яна Ключникова, я студентка 6-го курса факультета психологии МГУ. В своей дипломной работе я изучаю, как ожидания от будущего связаны с эмоциями и личностными особенностями студентов.</p>
+<p>Исследование рассчитано на <strong>студентов экономического факультета МГУ с 4-го по 6-й курс и магистрантов 1-го и 2-го курсов</strong> от 18 лет. На все 9 разделов ориентировочно понадобится 30–45 минут без учёта перерывов.</p>
+{% if contact %}<p>По вопросам об исследовании можно связаться со мной. {{contact}}</p>{% endif %}
+{% if not live %}<aside>Пробное прохождение. Используйте вымышленные данные. Ответы сохраняются в тестовой базе.</aside>{% endif %}
+<p>Участие добровольное. Вопросы о личном опыте могут вызвать дискомфорт. Вы можете сделать перерыв или удалить запись по коду. Не передавайте код другим людям.</p>
+<p>Сохраняются пол, возраст, курс, направление подготовки, сведения о работе, семейном положении и количестве детей, Ваши ответы и время начала и обновления анкеты. Исследователь увидит ответы под случайным номером. Экспертам доступны завершения фраз. В публикациях используются обобщённые результаты. При сбоях связи черновик может временно оставаться в этой вкладке.</p><p>{{policy}}</p>
+<form method=post class=profile>{{token()}}
+<h2>Немного о Вас</h2>
+<fieldset class=choices><legend>Курс</legend><div class=courses>{% for k,v in [('Б4','4-й курс бакалавриата'),('С4','4-й курс специалитета'),('С5','5-й курс специалитета'),('С6','6-й курс специалитета'),('М1','1-й курс магистратуры'),('М2','2-й курс магистратуры')] %}<label><input type=radio name=course value="{{k}}" required><span>{{v}}</span></label>{% endfor %}</div></fieldset>
+<label>Возраст<input required type=number min=1 max=110 name=age></label>
+<label>Направление подготовки<input name=direction required maxlength=120 pattern=".*\S.*" placeholder="Например, экономика или менеджмент" value="{{request.form.get('direction','')}}"></label>
+{% macro choice(title,field,options) %}<label>{{title}}<select name="{{field}}" required><option value="">Выберите ответ</option>{% for option in options %}<option {% if request.form.get(field)==option %}selected{% endif %}>{{option}}</option>{% endfor %}</select></label>{% endmacro %}
+<fieldset class=choices><legend>Пол</legend><div class=sex>{% for sex in genders %}<label><input required type=radio name=gender value="{{sex}}"><span>{{sex}}</span></label>{% endfor %}</div></fieldset>
+{{choice('Вы работаете сейчас? Если да, связана ли работа с Вашей специальностью?','work',work_options)}}
+{{choice('Семейное положение','family',family_options)}}
+<label>Сколько у Вас детей?<small style="display:block">Если детей нет, укажите 0.</small><input type=number inputmode=numeric min=0 max=99 required name=child_count value="{{request.form.get('child_count','')}}"></label>
+<label><input required name=accept type=checkbox> Я учусь на экономическом факультете МГУ, ознакомился(-ась) с условиями и согласен(-на) участвовать и предоставить ответы для исследования.</label><button>Получить личный код →</button></form>
+{% elif mode=='ineligible' %}<h2>Спасибо за интерес!</h2><p>В этом исследовании участвуют совершеннолетние студенты экономфака МГУ с 4-го по 6-й курс и магистранты 1–2-го курса. Анкета не создана.</p><a href="/start">Проверить данные</a>
+{% elif mode=='code' %}
+<h1>Ваш личный код</h1>
+<p>Сохраните его в надёжном месте. По этому коду можно продолжить исследование с любого устройства и открыть результаты.</p>
+<input class=codebox id=personal aria-label="Личный код" readonly value="{{code}}">
+<p id=copymsg role=status>Скопируйте код и сохраните его. Восстановить код нельзя.</p>
+<form class=actions method=post action="/leave">{{token()}}<button class=light>Выйти</button><a class=btn href="/study">Перейти к исследованию →</a></form>
+<script type="text/python" src="/static/copy.py"></script>
+{% elif mode=='study' %}
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{completed*100//total}}" data-base="{{other}}" data-total="{{total}}" data-start="{{completed}}">
+<div class=shaft><div id=ink style="height:{{completed*100/total}}%"></div>{% for mark in range(1,6) %}<i style="top:{{mark*20}}%" class="{{'reached' if completed*5>=mark*total else ''}}"></i>{% endfor %}</div>
+<small id=percent>{{completed*100//total}}%</small></div>
+<div role=status id=toast></div>
+<div class=tracker><div class=spread><small id=counter>{{'Всего вопросов · ' ~ js|length if i else 'Выбрано ' ~ clicks|length ~ ' из 7'}}</small><span id=status role=status>{{'Сохранение кнопкой внизу' if i else ''}}</span><button type=submit form=quiz name=action value=pause formnovalidate>Сохранить и выйти</button></div></div>
+<p class=instruction id=tip aria-live=polite>{{guide if i else tip}}</p>
+<form id=quiz data-slot="method-{{uid}}-{{n}}" method=post action="/save">{{token()}}<input type=hidden name=rev value="{{rev}}" id=rev>
+{% if test_fill %}<button class=quick type="{{'button' if i else 'submit'}}" id=fill name=action value=fill formnovalidate>Отметить всё сразу</button>{% endif %}
+{% if not i %}
+<div class=palette>{% for c in colors %}{% set num=loop.index0|string %}<button aria-label="Карточка {{loop.index}}" style="background:{{c}};--row:{{loop.index0//4+1}};--col:{{loop.index0%4+1}}" name=color value="{{num}}" formaction="/save?pick=1" {% if num in order %}disabled hidden{% endif %}></button>{% endfor %}</div>
+<button class=light id=undo name=action value=undo {% if not order %}disabled{% endif %}>Отменить выбор</button>
+{% else %}
+{% if i==7 %}<svg viewBox="0 0 360 150" style="max-width:480px"><path fill="#d4e6d9" stroke="#24665c" d="M15 120C120 120 125 15 180 15S240 120 345 120Z"/>{% for x in range(7) %}<text x="{{15+55*x}}" text-anchor="middle" y="140" font-size="12">{{55+15*x}}</text>{% endfor %}</svg>{% endif %}
+{% for j in js %}{% set k=key(i,j) %}<fieldset id="item-{{j+1}}"><small>{{j+1}} / {{bank[i]|length}}</small><h3 id="{{k}}">{{'Выберите число, которое на этом графике, как Вам кажется, отражает Ваш балл IQ?' if i==7 else bank[i][j]}}</h3>
+{% if i==2 %}<textarea aria-labelledby="{{k}}" name="{{k}}" required maxlength=1200>{{a.get(k,'')}}</textarea>
+{% elif i==7 %}<p>Пояснение: балл от 85 до 115 имеют 68.2% людей (большинство). от 115 до 130 - 13.6%, так же как и от 70 до 85 и т.д. по рисунку. Нужно написать одно число</p><input aria-labelledby="{{k}}" type=number min=55 max=145 name="{{k}}" required value="{{a.get(k,'')}}">
+{% else %}<div class=scale>{% for v in range(1,limit+1) %}<label><input type=radio name="{{k}}" value="{{v}}" required {% if a.get(k)==v|string %}checked{% endif %}><span>{{v}}</span></label>{% endfor %}</div><div class=spread><small>{{'Совсем не похож' if i==5 else 'Не характеризует' if i==8 else 'Не согласен'}}</small><small>{{'Очень похож' if i==5 else 'Характеризует' if i==8 else 'Согласен'}}</small></div>{% endif %}</fieldset>{% endfor %}
+{% endif %}
+<div class=actions>{% if n %}<button class=light name=action value=back formnovalidate>Назад</button>{% endif %}<button class=light name=action value=pause formnovalidate>Сохранить и выйти</button><button id=next name=action value=next {% if not i and order|length!=8 %}disabled{% endif %}>{{'К завершению' if i==8 else 'Далее'}} →</button></div></form>
+{% if auto %}<script type="text/python" src="/static/meter.py"></script><script type="text/python" src="/static/{{'draft' if i else 'palette'}}.py"></script>{% endif %}
+{% elif mode=='finish' %}<h1>Все разделы пройдены</h1><p>После подтверждения изменить ответы будет нельзя. Вы сможете скачать отчёт или вернуться к нему по коду.</p><form method=post action="/save">{{token()}}<input type=hidden name=rev value="{{rev}}"><button class=light name=action value=back>Назад</button> <button name=action value=finish>Завершить и получить отчёт</button></form>
+{% elif mode=='report' %}
+<div class=spread><span class=tag>Спасибо за участие!</span><a class=btn href="/report.pdf">Скачать PDF ↓</a></div>
+<h1>Ваши результаты</h1>
+<p>{{legend}}</p>
+<figure class=plot aria-label="График результатов по шкалам">
+{% for title,points in groups %}
+<section><h3>{{title}}</h3>
+{% for name,value,lo,hi,x in points %}
+<div class=point><span>{{name}}</span><div class=axis><small>{{lo}}</small><div class=track><i style="left:{{x}}%"></i></div><small>{{hi}}</small></div><strong>{{value}}</strong></div>
+{% endfor %}</section>{% endfor %}</figure>
+<section class=chromatic>
+<div class=spread><h2>Ваш выбор цветов</h2><strong>{{color.score}} <small>из 32</small></strong></div>
+<p>Суммарное отклонение от аутогенной нормы</p>
+<div class=bands aria-label="Ступень {{color.level}} из 7">{% for label in color.labels %}<span {% if loop.index==color.level %}class=active aria-current=true{% endif %}>{{label}}</span>{% endfor %}</div>
+<p><b>Ступень {{color.level}} из 7.</b> {{color.note}}</p>
+{% for label,swatches in color.rows %}<div class=swatches><span>{{label}}</span>{% for hex,name in swatches %}<i style="background:{{hex}}" role=img aria-label="{{name}}" title="{{name}}"></i>{% endfor %}</div>{% endfor %}
+<small>{{color.explanation}}</small>
+</section>
+<section class=story><h2>Как связаны Ваши ответы</h2>{% for paragraph in summary %}<p>{{paragraph}}</p>{% endfor %}</section>
+<small>{{note}}</small>
+{% if channel %}<section class=thanks><h2>Розыгрыш призов</h2><p>Спасибо, что уделили время исследованию! Если Вам интересно, условия розыгрыша можно узнать в канале. Переходить туда необязательно. Личный код и результаты никому сообщать не нужно.</p><a class=btn href="{{channel}}" target="_blank" rel="noopener noreferrer">Перейти в канал ↗</a></section>{% endif %}
+{% if mail %}<aside>{{'Письмо отправлено' if mail[0]=='sent' else 'Идёт отправка'}}</aside>{% elif smtp %}<details><summary>Получить отчёт на почту</summary><form method=post action="/email">{{token()}}<input type=email name=email required placeholder="Адрес почты"><input type=email required name=repeat placeholder="Повторите адрес"><label><input type=checkbox required name=agree> Согласен(-на) получить письмо с персональными результатами в PDF на этот адрес. После отправки адрес удаляется из базы сайта.</label><button>Отправить</button></form></details>{% endif %}
+{% elif mode=='login' %}<h1>Кабинет</h1><form method=post>{{token()}}<input type=password name=password placeholder="Пароль" required><button>Войти</button></form>
+{% elif mode=='lab' %}<h1>Исследование</h1><h2>{{count}} из 103 завершено</h2><progress value="{{count}}" max=103></progress>
+{% if session.role=='admin' %}<p>В работе · {{rows|length-count}}</p><div class=actions><a class=btn href="/analysis">Статистика</a>{% for k,l in [('raw','Ответы'),('scores','Баллы'),('codes','Кодирование')] %}<a href="/export/{{k}}">{{l}} CSV ↓</a>{% endfor %}</div>{% endif %}
+{% for id,n,st,up,end in rows %}<article class=spread><b>{{id[:8]}}</b> {{up[:16]|replace('T',' ')}} UTC {% if end %}<a href="/rate/{{id}}">Оценить 12 фраз →</a>{% else %}Страница {{[n+1,total]|min}} / {{total}}{% endif %}</article>{% endfor %}
+{% elif mode=='rate' %}<h2>Кодирование · {{session.role}}</h2><p>Окраска от −3 до +3, 0 — нейтральная. Проблема от 0 (не выражена) до 6 (максимально выражена). Оставьте поле пустым при нехватке данных.</p><form method=post>{{token()}}
+{% for question in bank[2] %}{% set j=loop.index0 %}<article><h3>{{question}} {{a['q2_'~loop.index]}}</h3>
+{% for col,l in [('group','Группа мотивов по Саксу — Леви'),('tone','Окраска'),('severity','Выраженность проблемы'),('emotion','Эмоциональность речи'),('defense','Возможные защиты и основания'),('conflict','Несоответствия'),('note','Комментарий')] %}<label>{{l}}<input name="{{col}}{{j}}" value="{{d.get(col~j,'')}}" {% if col in ('tone','severity') %}type=number min="{{-3 if col=='tone' else 0}}" max="{{3 if col=='tone' else 6}}"{% endif %}></label>{% endfor %}</article>{% endfor %}<button>Сохранить оценки</button></form>
+{% elif mode=='analysis' %}<a href="/lab">← Кабинет</a><h1>Анализ данных</h1><p>Только завершённые анкеты. Пустое значение означает, что показатель не определён. Анализ разведочный.</p>{% for label,table in tables %}<h2>{{label}}</h2><div class=scroll>{{table|safe}}</div>{% endfor %}
+{% elif mode=='conflict' %}<h2>Анкета уже изменилась</h2><p>Возможно, Вы открыли её в другой вкладке. Последнее изменение не записано.</p><a href="/study">Открыть сохранённый вариант</a>
+{% elif mode=='deleted' %}<h2>Запись удалена из рабочей базы</h2>{% endif %}
+{% if mode in ('study','report','finish') %}<details><summary>Отозвать согласие</summary><form method=post action="/delete">{{token()}}<label><input type=checkbox name=confirm value=yes required> Удалить все мои ответы и оценки без возможности восстановления по коду</label><button>Удалить запись</button></form></details>{% endif %}
+{% if mode in ('lab','report') %}<form action="/leave" method=post>{{token()}}<button class=light>Выйти</button></form>{% endif %}
+</main>{% if mode=='home' %}<footer><a href="/lab">Кабинет исследователя</a></footer>{% endif %}</body></html>
