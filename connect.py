@@ -11,6 +11,7 @@ def build(origin, version, notice, output, local=False):
     if not re.fullmatch('[a-zA-Z0-9_-]{1,32}',version) or len(notice.strip())<40:
         raise ValueError('Проверьте версию и текст согласия')
     index=(ROOT/'index.html').read_text('utf8')
+    index=index.replace('<footer style="text-align:center;padding:2rem"><a href="https://optimism-msu.duckdns.org/collect.php">Кабинет исследователя</a></footer>','')
     source=(ROOT/'survey.py').read_text('utf8')
     if 'optimism-static-v1' not in source:raise ValueError('Используйте исходную ознакомительную версию')
     index=index.replace("default-src 'self';",f"default-src 'self'; connect-src 'self' {origin};")
