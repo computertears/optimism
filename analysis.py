@@ -38,15 +38,16 @@ def analyze(data,codes):
     else:add('Регрессия · недостаточно независимых наблюдений или вариации',pd.DataFrame({'N':[len(y)]}))
     ratings={(pid,e):json.loads(d) for pid,e,d in codes}
     result=[]
-    for k,l in [('tone','Окраска'),('severity','Проблема'),('group','Группа мотивов')]:
-        vals=[(v[k+str(j)],ratings[pid,'B'][k+str(j)]) for (pid,e),v in ratings.items() if e=='A' and (pid,'B') in ratings for j in range(12) if v.get(k+str(j)) and ratings[pid,'B'].get(k+str(j))]
+    for first,second in combinations('ABC',2):
+      for k,l in [('tone','Окраска'),('severity','Проблема'),('group','Группа мотивов')]:
+        vals=[(v[k+str(j)],ratings[pid,second][k+str(j)]) for (pid,e),v in ratings.items() if e==first and (pid,second) in ratings for j in range(1,13) if v.get(k+str(j)) not in (None,'') and ratings[pid,second].get(k+str(j)) not in (None,'')]
         if vals:
             a,b=zip(*vals)
             metric=lambda i,j:float(i!=j) if k=='group' else (int(i)-int(j))**2
             from collections import Counter
             expected=sum(metric(i,j)*n*m for i,n in Counter(a).items() for j,m in Counter(b).items())/len(vals)**2
-            result.append([l,len(vals),mean([i==j for i,j in vals]),1-mean([metric(i,j) for i,j in vals])/expected if expected else None])
-    if result:add('Эксперты A и B · взвешенная κ для баллов, обычная κ для групп',pd.DataFrame(result,columns=['Поле','Пар','Совпадение','κ']))
+            result.append([first+' / '+second,l,len(vals),mean([i==j for i,j in vals]),1-mean([metric(i,j) for i,j in vals])/expected if expected else None])
+    if result:add('Попарное согласие · взвешенная κ для баллов, обычная κ для групп',pd.DataFrame(result,columns=['Пара','Поле','Пар','Совпадение','κ']))
     return tables
 
 
@@ -58,7 +59,7 @@ def analyze_csv(source, destination):
     with open(source, encoding='utf-8-sig', newline='') as stream:
         reader = csv.DictReader(stream, delimiter=';')
         if not set(FIELDS).issubset(reader.fieldnames or []):
-            raise ValueError('Нужен исходный CSV кабинета со всеми полями q0_1 … q8_18.')
+            raise ValueError('Нужен исходный CSV кабинета со всеми полями q1_1 … q8_18.')
         for line, row in enumerate(reader, 2):
             answers = {k: (row[k] or '').strip() for k in FIELDS}
             if not all(answers.values()):

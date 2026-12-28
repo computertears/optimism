@@ -26,3 +26,27 @@ footer{justify-content:flex-end}
 @media(max-width:600px){.chromatic{padding:18px 14px}.chromatic h2,.chromatic strong{font-size:21px}.chromatic .spread{gap:4px}.bands,.swatches{gap:3px}.bands span{font-size:12px;padding:8px 0}.swatches{grid-template-columns:75px repeat(8,1fr);font-size:13px}.swatches i{height:24px;border-radius:4px}.chromatic p{font-size:15px}}
 
 [hidden]{display:none!important}@media print{button,header{display:none!important}.point,.chromatic,.story p{break-inside:avoid}*{print-color-adjust:exact}main.report{margin:0;width:100%}}
+body{background:#fbf8f2;color:#183f38}
+.home{margin:clamp(23px,5vw,76px) auto;width:min(90%,1120px)}
+.hero{grid-template-columns:1.48fr 1fr;gap:6%}
+.hero h1{font-size:clamp(43px,6.1vw,82px);line-height:1.02;letter-spacing:-.045em;margin:20px 0 25px}
+.hero .byline{font:italic 18px Georgia;color:#94442e;margin:0}
+.hero p{font-size:18px;line-height:1.5;margin:16px 0;max-width:590px}
+.hero .lead{font:clamp(21px,2.1vw,26px)/1.38 Georgia;color:#203e37}
+.home .audience{border:0;padding:0;margin:20px 0 24px;font-size:17px}
+#new{display:inline-flex;align-items:center;justify-content:center;gap:32px;background:#a23f27;color:white;font-size:21px;padding:19px 36px;min-height:68px;box-shadow:0 6px 0 #f1dfd4;transition:transform .18s,background .18s}
+#new span{font-size:29px;line-height:1}
+#new:hover{background:#87341f;transform:translateY(-2px)}
+button:focus-visible,a:focus-visible{outline:3px solid #bd673f;outline-offset:5px}
+.home .duration{margin:18px 0;color:#435e56}
+.home .grid{border-top:1px solid #d5dad0;padding-top:22px;gap:38px}
+.home .grid article{background:none;padding:0;color:#405b52}
+.home .grid article h3{color:#193e37}
+.story article{padding:clamp(18px,4vw,36px)}
+.story h2{margin:0}.story em{font:italic 21px/1.5 Georgia;color:#96402c}
+@media(max-width:720px){.home .hero{display:flex;flex-direction:column;position:relative}.hero svg{width:24%;position:absolute;top:24px;right:0;z-index:-1}.hero h1{font-size:8.2vw;margin:24px 0 36px}.hero p,.home .audience{font-size:16px}.hero .byline{font-size:15px}.hero .lead{font-size:21px}#new{width:100%}.duration{font-size:14px}.home .grid article{margin:24px 0}}
+@media print{.report button,#receipt{display:none}.story article{break-inside:avoid}}
+
+.home .hero .lead{max-width:560px}
+@media(max-width:720px){.hero .byline{max-width:70%}.hero svg{top:42px;width:23%}.hero h1{font-size:7.8vw}.hero .lead{margin-top:42px}}
+@media(prefers-reduced-motion:reduce){#new{transition:none}}

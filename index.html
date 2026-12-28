@@ -1,14 +1,16 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://optimism-msu.duckdns.org; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'"><title>Эмоции и взгляд на жизнь · Факультет психологии МГУ</title><link rel="stylesheet" href="style.css"><script defer src="brython.js"></script><script defer src="brython_stdlib.js"></script></head><body onload="brython()"><header><a href="./">Факультет психологии МГУ</a><small></small></header><main id="screen" class="home"><h1>Эмоции и взгляд на жизнь</h1><p>Загружаем анкету…</p><noscript>Для работы анкеты разрешите выполнение скриптов в браузере.</noscript></main><template id="intro">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://optimism-msu.duckdns.org; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'"><title>Эмоции и взгляд на жизнь · Факультет психологии МГУ</title><link rel="stylesheet" href="style.css?v=study2"><script defer src="brython.js"></script><script defer src="brython_stdlib.js"></script></head><body onload="brython()"><main id="screen" class="home"><h1>Эмоции и взгляд на жизнь</h1><p>Загружаем анкету…</p><noscript>Для работы анкеты разрешите выполнение скриптов в браузере.</noscript></main><template id="intro">
 
 
-<section class=hero><div><h1>Эмоции и взгляд<br>на жизнь</h1>
-<p>Здравствуйте! Меня зовут Яна Ключникова, я студентка 6-го курса факультета психологии МГУ.</p>
-<p class=audience>Приглашаю <strong>студентов экономического факультета МГУ</strong><br><strong>4–6-й курс · 1–2-й курс магистратуры</strong></p>
-<p>Когда Вы думаете о жизни после университета, что первым приходит в голову? В дипломной работе я изучаю, как наши ожидания от будущего связаны с тем, что мы чувствуем сегодня.</p>
-<p>В личном отчёте Вы увидите, как в Ваших ответах сочетаются ценности, отношение к себе и ожидания от будущего.</p>
-<div class=duration><strong>Около 30–45 минут</strong> · 9 разделов · Можно с перерывами</div>
-<aside>Черновик хранится в этом браузере. В конце Вы сможете отправить ответы исследователю.</aside><button id="new">Принять участие →</button> <button id="erase" class="light" hidden>Удалить с устройства</button></div>
-<svg viewBox="0 0 400 450" aria-hidden="true"><defs><clipPath id="arch"><path d="M10 430V200a190 190 0 0 1 380 0v230Z"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6b8a0"/><stop offset=".65" stop-color="#ffeac8"/></linearGradient></defs>
+<section class=hero><div>
+<p class=byline>Дипломное исследование Яны Ключниковой</p>
+<h1>Эмоции и взгляд<br>на жизнь</h1>
+<p class=lead>Вспомните, как год назад Вы представляли себе сегодняшний день. Что совпало? А чем Вы сами себя удивили?</p>
+<p>Я учусь на шестом курсе факультета психологии МГУ. Мне интересно, как наши представления о будущем связаны с тем, как мы себя чувствуем сейчас.</p>
+<p class=audience>Приглашаю <strong>студентов экономического факультета МГУ</strong><br><strong>4–6-й курс и 1–2-й курс магистратуры</strong></p>
+<button id="new">Принять участие <span aria-hidden="true">→</span></button>
+<button id="erase" class="light" hidden>Удалить с устройства</button>
+<div class=duration>Примерно 34 минуты · 8 разделов · Можно с перерывами</div>
+</div><svg viewBox="0 0 400 450" aria-hidden="true"><defs><clipPath id="arch"><path d="M10 430V200a190 190 0 0 1 380 0v230Z"/></clipPath><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6b8a0"/><stop offset=".65" stop-color="#ffeac8"/></linearGradient></defs>
 <g clip-path="url(#arch)"><path fill="url(#sky)" d="M0 0H400V450H0Z"/><circle cx="223" cy="173" r="73" fill="#fff6d7"/>
 <circle cx="223" cy="173" r="88" fill="none" stroke="#fff6d7" opacity=".58"/><circle cx="223" cy="173" r="101" fill="none" stroke="#fff6d7" opacity=".58"/><circle cx="223" cy="173" r="114" fill="none" stroke="#fff6d7" opacity=".58"/><circle cx="223" cy="173" r="127" fill="none" stroke="#fff6d7" opacity=".58"/><circle cx="223" cy="173" r="140" fill="none" stroke="#fff6d7" opacity=".58"/><circle cx="223" cy="173" r="153" fill="none" stroke="#fff6d7" opacity=".58"/>
 <path fill="#d77e5e" d="M0 220Q80 170 190 245T400 200V450H0"/>
@@ -16,15 +18,18 @@
 <path fill="#30665e" d="M0 238C150 255 220 380 400 300V450H0"/>
 <path fill="#123d3a" d="M0 390Q140 300 240 340T400 370V450H0"/>
 <path fill="#f3cc94" d="M153 430Q329 365 187 337Q90 310 235 286Q126 311 210 331Q381 362 242 430"/></g></svg></section>
-<div class=grid><article><h3>Ваши впечатления</h3>Здесь нет правильных ответов. Мне важно, как Вы сами видите свою жизнь.</article><article><h3>Удобный темп</h3>Можно сделать перерыв и продолжить в этом же браузере.</article><article><h3>Личный отчёт</h3>В конце Вы увидите график и пояснения к результатам. В окне печати можно сохранить PDF.</article></div>
-<footer><a href="https://optimism-msu.duckdns.org/collect.php">Кабинет исследователя</a></footer></template><template id="about">
+<div class=grid>
+<article><h3>Как это устроено</h3>Вы выберете близкие Вам ответы и закончите несколько фраз своими словами. Правильных ответов здесь нет.</article>
+<article><h3>Если нужно отвлечься</h3>Вернитесь по этой ссылке в том же браузере. Черновик останется на устройстве, пока Вы его не удалите.</article>
+<article><h3>Что останется у Вас</h3>Личный отчёт с вопросами для размышления. Его можно сохранить в PDF и перечитать через какое-то время.</article></div>
+<footer><a href="https://optimism-msu.duckdns.org/collect.php?role=expert">Кабинет эксперта</a><a href="https://optimism-msu.duckdns.org/collect.php">Кабинет исследователя</a></footer></template><template id="about">
 
 
 <h1>Перед началом</h1>
 <p>Меня зовут Яна Ключникова, я студентка 6-го курса факультета психологии МГУ. В своей дипломной работе я изучаю, как ожидания от будущего связаны с эмоциями и личностными особенностями студентов.</p>
-<p>Исследование рассчитано на <strong>студентов экономического факультета МГУ с 4-го по 6-й курс и магистрантов 1-го и 2-го курсов</strong> от 18 лет. На все 9 разделов ориентировочно понадобится 30–45 минут без учёта перерывов.</p>
+<p>Исследование рассчитано на <strong>студентов экономического факультета МГУ с 4-го по 6-й курс и магистрантов 1-го и 2-го курсов</strong> от 18 лет. На все 8 разделов ориентировочно понадобится 34 минуты без учёта перерывов.</p>
 
-<aside>Я использую Ваши ответы исключительно в научных целях и не передаю индивидуальные анкеты третьим лицам.</aside><form method=post class=profile>
+<aside>Ответы нужны только для дипломного исследования. Вы сами решите в конце, отправлять ли анкету. Три эксперта смогут прочитать продолжения фраз без данных из раздела «Немного о Вас». Пожалуйста, не указывайте имён и контактов. Удаление черновика не удаляет уже переданные данные.</aside><form method=post class=profile>
 <h2>Немного о Вас</h2>
 <fieldset class=choices><legend>Курс</legend><div class=courses><label><input type=radio name=course value="Б4" required><span>4-й курс бакалавриата</span></label><label><input type=radio name=course value="С4" required><span>4-й курс специалитета</span></label><label><input type=radio name=course value="С5" required><span>5-й курс специалитета</span></label><label><input type=radio name=course value="С6" required><span>6-й курс специалитета</span></label><label><input type=radio name=course value="М1" required><span>1-й курс магистратуры</span></label><label><input type=radio name=course value="М2" required><span>2-й курс магистратуры</span></label></div></fieldset>
 <label>Возраст<input required type=number min=18 max=110 name=age></label>
@@ -34,28 +39,10 @@
 <label>Вы работаете сейчас? Если да, связана ли работа с Вашей специальностью?<select name="work" required><option value="">Выберите ответ</option><option >Не работаю</option><option >Работаю по специальности</option><option >Работаю не по специальности</option><option >Работаю частично по специальности</option></select></label>
 <label>Семейное положение<select name="family" required><option value="">Выберите ответ</option><option >В браке</option><option >В отношениях, без брака</option><option >Не в браке и не в отношениях</option></select></label>
 <label>Сколько у Вас детей?<small style="display:block">Если детей нет, укажите 0.</small><input type=number inputmode=numeric min=0 max=99 required name=child_count value=""></label>
-<label><input required name=accept type=checkbox> Я учусь на экономическом факультете МГУ и добровольно участвую в исследовании.</label><label><input required name=processing type=checkbox> Даю Яне Ключниковой согласие на обработку моих ответов для дипломного исследования и их хранение, если я отправлю анкету.</label><button>Начать →</button></form><button class="light" id="exit">На главную</button></template><template id="section0">
+<label><input required name=accept type=checkbox> Я учусь на экономическом факультете МГУ и добровольно участвую в исследовании.</label><label><input required name=processing type=checkbox> Даю Яне Ключниковой согласие на обработку моих ответов для дипломного исследования и их хранение, если я отправлю анкету.</label><label><input name=tracking type=checkbox> Разрешаю с начала анкеты передавать исследователю случайный код, номер раздела и пункта, время и паузы, даже если я не закончу. Это необязательно. Тексты и выбранные ответы останутся на устройстве до отправки анкеты.</label><button>Начать →</button></form><button class="light" id="exit">На главную</button></template><template id="section1">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
-<div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
-<small id=percent>0%</small></div>
-<div role=status id=toast></div>
-<div class=tracker><div class=spread><small id=counter>Выбрано 0 из 7</small><span id=status role=status></span><button type=submit form=quiz name=action value=pause formnovalidate>На главную</button></div></div>
-<p class=instruction id=tip aria-live=polite>Отключите ночной режим и цветовые фильтры. Выберите цвет, который сейчас кажется Вам самым приятным. Ориентируйтесь на сам цвет, без ассоциаций с одеждой или предметами.</p>
-<form id=quiz data-slot="method-local-0" method=post>
-
-
-<div class=palette><button aria-label="Карточка 1" style="background:#999999;--row:1;--col:1" name=color value="0" ></button><button aria-label="Карточка 2" style="background:#164478;--row:1;--col:2" name=color value="1" ></button><button aria-label="Карточка 3" style="background:#18765d;--row:1;--col:3" name=color value="2" ></button><button aria-label="Карточка 4" style="background:#df4126;--row:1;--col:4" name=color value="3" ></button><button aria-label="Карточка 5" style="background:#f6d537;--row:2;--col:1" name=color value="4" ></button><button aria-label="Карточка 6" style="background:#93427a;--row:2;--col:2" name=color value="5" ></button><button aria-label="Карточка 7" style="background:#805038;--row:2;--col:3" name=color value="6" ></button><button aria-label="Карточка 8" style="background:#19191b;--row:2;--col:4" name=color value="7" ></button></div>
-<button class=light id=undo name=action value=undo disabled>Отменить выбор</button>
-
-<div class=actions><button class=light name=action value=pause formnovalidate>На главную</button><button id=next name=action value=next disabled>Далее →</button></div></form>
-
-
-<button id="erase" class="light">Удалить с устройства</button></template><template id="section1">
-
-
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -101,13 +88,13 @@
 <div class=scale><label><input type=radio name="q1_33" value="1" required ><span>1</span></label><label><input type=radio name="q1_33" value="2" required ><span>2</span></label><label><input type=radio name="q1_33" value="3" required ><span>3</span></label><label><input type=radio name="q1_33" value="4" required ><span>4</span></label><label><input type=radio name="q1_33" value="5" required ><span>5</span></label></div><div class=spread><small>Не согласен</small><small>Согласен</small></div></fieldset><fieldset id="item-34"><small>34 / 34</small><h3 id="q1_34">Я испытываю удовлетворенность от того, что моя жизнь наполнена смыслом и целями</h3>
 <div class=scale><label><input type=radio name="q1_34" value="1" required ><span>1</span></label><label><input type=radio name="q1_34" value="2" required ><span>2</span></label><label><input type=radio name="q1_34" value="3" required ><span>3</span></label><label><input type=radio name="q1_34" value="4" required ><span>4</span></label><label><input type=radio name="q1_34" value="5" required ><span>5</span></label></div><div class=spread><small>Не согласен</small><small>Согласен</small></div></fieldset>
 
-<div class=actions><button class=light name=action value=back formnovalidate>Назад</button><button class=light name=action value=pause formnovalidate>На главную</button><button id=next name=action value=next >Далее →</button></div></form>
+<div class=actions><button class=light name=action value=pause formnovalidate>На главную</button><button id=next name=action value=next >Далее →</button></div></form>
 
 
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section2">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -149,7 +136,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section3">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -251,7 +238,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section4">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -280,7 +267,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section5">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -310,7 +297,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section6">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -358,7 +345,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section7">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -378,7 +365,7 @@
 <button id="erase" class="light">Удалить с устройства</button></template><template id="section8">
 
 
-<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="202" data-start="0">
+<div class=rail aria-label="Общий прогресс" id=rail role=progressbar aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-base="0" data-total="195" data-start="0">
 <div class=shaft><div id=ink style="height:0.0%"></div><i style="top:20%" class=""></i><i style="top:40%" class=""></i><i style="top:60%" class=""></i><i style="top:80%" class=""></i><i style="top:100%" class=""></i></div>
 <small id=percent>0%</small></div>
 <div role=status id=toast></div>
@@ -412,4 +399,4 @@
 <div class=actions><button class=light name=action value=back formnovalidate>Назад</button><button class=light name=action value=pause formnovalidate>На главную</button><button id=next name=action value=next >К завершению →</button></div></form>
 
 
-<button id="erase" class="light">Удалить с устройства</button></template><script type="text/python" src="survey.py?v=live1"></script></body></html>
+<button id="erase" class="light">Удалить с устройства</button></template><script type="text/python" src="survey.py?v=study2"></script></body></html>

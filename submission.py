@@ -9,7 +9,7 @@ def submission():
     if state.get('sent'):
         confirmed()
         return
-    receipt.text='Ответы ещё не отправлены. Для участия отправьте анкету кнопкой ниже.'
+    receipt.text='Ответы ещё не отправлены. Вы можете отправить анкету кнопкой ниже или просто прочитать отчёт.'
     def send():
         if button.disabled or state.get('sent'):return
         button.disabled=True
@@ -31,6 +31,7 @@ def submission():
                 button.disabled=False
                 receipt.text='Нет подтверждения от сервера. Повторите отправку.'
         body={k:state[k] for k in ('id','profile','answers','consent')}
+        if state.get('tracking'):body['times']=[int(x/1000) for x in state['times']]
         ajax.post(API+'/collect.php?action=submit',data=json.dumps(body,ensure_ascii=False),
                   headers={'Content-Type':'application/json'},timeout=20,ontimeout=timeout,oncomplete=complete)
     bind('submitData',send)

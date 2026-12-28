@@ -1,4 +1,4 @@
-"""Recalculate the 21 indicators locally from the external cabinet export."""
+"""Recalculate the 20 indicators locally from the external cabinet export."""
 import csv
 import sys
 from methods import report, FIELDS
