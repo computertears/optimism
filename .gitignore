@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+study-private.php
+study-experts.php
+*.csv
+*.sqlite*

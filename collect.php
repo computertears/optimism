@@ -19,6 +19,8 @@ function database(): PDO {
     global $config;
     $db=new PDO($config['dsn'],$config['user'],$config['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec("CREATE TABLE IF NOT EXISTS responses (id CHAR(64) PRIMARY KEY, created CHAR(20) NOT NULL, payload MEDIUMTEXT NOT NULL)");
+    $db->exec("CREATE TABLE IF NOT EXISTS study_events (pid CHAR(64), seq INT, stamp BIGINT, step INT, item INT, kind VARCHAR(12), times_json TEXT, PRIMARY KEY(pid,seq))");
+    $db->exec("CREATE TABLE IF NOT EXISTS study_codes (pid CHAR(64), expert CHAR(1), content MEDIUMTEXT, PRIMARY KEY(pid,expert))");
     return $db;
 }
 function checked($x): void {if(!$x)stop(422);}
@@ -28,25 +30,44 @@ function validText($v,$limit):bool {
 function number($s,$lo,$hi):bool {
     return is_string($s) && ctype_digit($s) && strlen($s)<=3 && (int)$s>=$lo && (int)$s<=$hi;
 }
-if ($action==='submit'){
+function durationList($x){
+    checked(is_array($x)&&array_is_list($x)&&count($x)===8);
+    foreach($x as $n)checked(is_int($n)&&$n>=0&&$n<=31536000);
+}
+if (in_array($action,['submit','event'],true)){
     if (!$config['enabled'] || $origin!==$config['pages'])stop(403);
     header('Access-Control-Allow-Origin: '.$config['pages']);
     header('Vary: Origin');
     header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type');
     if($method==='OPTIONS')stop(204);
-    if($method!=='POST' || explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!=='application/json')stop(415);
+    if($method!=='POST' || explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!==($action==='event'?'text/plain':'application/json'))stop(415);
     if((int)($_SERVER['CONTENT_LENGTH']??0)>160000)stop(413);
     $p=json_decode(file_get_contents('php://input',false,null,0,160001),true,8);
-    checked(is_array($p) && count($p)===4 && ($p['consent']??'')===$config['version'] && preg_match('/^[a-f0-9]{32}$/D',$p['id']??''));
+    checked(is_array($p) && is_string($p['id']??null) && preg_match('/^[a-f0-9]{32}$/D',$p['id']));
+    $legacy=($p['consent']??'')==='live1' && $config['version']==='live1';
+    checked($legacy || ($p['consent']??'')==='study2');
+    if($action==='event'){
+        checked(!$legacy && count($p)===7);
+        foreach(['step','item','seq'] as $k)checked(is_int($p[$k]??null));
+        checked($p['seq']>0 && $p['seq']<=100000 && $p['step']>=1 && $p['step']<=8 && $p['item']>=1 && $p['item']<=[0,34,12,84,10,6,30,1,18][$p['step']]);
+        checked(in_array($p['kind']??'',['enter','active','pause','hidden','resume','leave','finish'],true));
+        durationList($p['times']??null);
+        try{database()->prepare('INSERT INTO study_events VALUES(?,?,?,?,?,?,?)')->execute([hash('sha256',$p['id']),$p['seq'],time(),$p['step'],$p['item'],$p['kind'],json_encode($p['times'])]);}
+        catch(PDOException $e){if($e->getCode()!=='23000')throw $e;}
+        stop(204);
+    }
+    checked(count($p)===4 || (!$legacy && count($p)===5 && isset($p['times'])));
+    if(isset($p['times']))durationList($p['times']);
     $f=$p['profile']??null; $a=$p['answers']??null;
-    checked(is_array($f) && count($f)===7 && is_array($a) && count($a)===196);
+    checked(is_array($f) && count($f)===7 && is_array($a) && count($a)===($legacy?196:195));
     checked(number($f['age']??null,18,110) && number($f['child_count']??null,0,99) && validText($f['direction']??null,120));
     foreach(['course'=>['Б4','С4','С5','С6','М1','М2'],'gender'=>['М','Ж'],
         'family'=>['В браке','В отношениях, без брака','Не в браке и не в отношениях'],
         'work'=>['Не работаю','Работаю по специальности','Работаю не по специальности','Работаю частично по специальности']] as $k=>$opts)
         checked(in_array($f[$k]??null,$opts,true));
     foreach([1,34,12,84,10,6,30,1,18] as $i=>$count){
+        if(!$i&&!$legacy)continue;
         for($j=1;$j<=$count;$j++){
             $v=$a["q{$i}_$j"]??null;
             checked(is_string($v));
@@ -74,94 +95,124 @@ session_set_cookie_params(['secure'=>!$local,'httponly'=>true,'samesite'=>'Stric
 session_start();
 $_SESSION['csrf']??=bin2hex(random_bytes(24));
 $token=$_SESSION['csrf'];
-$auth=($_SESSION['until']??0)>time() && ($_SESSION['key']??'')===hash('sha256',$config['admin']);
+$expert=($_GET['role']??'')==='expert';
+$home='collect.php'.($expert?'?role=expert':'');
+$keys=is_file(dirname(__DIR__).'/study-experts.php')?require dirname(__DIR__).'/study-experts.php':[];
+$role=$_SESSION['role']??'';
+function currentKey($role){
+    global $config,$keys;
+    return $role==='research'?hash('sha256',$config['admin']):($keys[$role]??'');
+}
+$auth=($_SESSION['until']??0)>time() && currentKey($role)!=='' && hash_equals(currentKey($role),$_SESSION['key']??'') && ($expert?in_array($role,['A','B','C'],true):$role==='research');
 $error='';
+function redirectTo($url){header('Location: '.$url,true,303);exit;}
+function esc($s){return htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 if($method==='POST'){
     if(!hash_equals($token,$_POST['csrf']??''))stop(403);
-    if(isset($_POST['logout'])){session_destroy();header('Location: collect.php');exit;}
-    if(password_verify($_POST['password']??'',$config['admin'])){
-        session_regenerate_id(true);
-        $_SESSION=['csrf'=>bin2hex(random_bytes(24)),'until'=>time()+1800,'key'=>hash('sha256',$config['admin'])];
-        header('Location: collect.php');exit;
-    }
-    sleep(1);$error='Ошибка входа';
+    if(isset($_POST['logout'])){session_destroy();redirectTo($home);}
+    if(isset($_POST['password'])){
+        $pw=$_POST['password'];
+        $account='';
+        if($expert){
+            foreach(['A','B','C'] as $name)
+                if(isset($keys[$name]) && hash_equals($keys[$name],hash('sha256',$pw)))$account=$name;
+        }elseif(password_verify($pw,$config['admin']))$account='research';
+        if($account){
+            session_regenerate_id(true);
+            $_SESSION=['csrf'=>bin2hex(random_bytes(24)),'until'=>time()+1800,'role'=>$account,'key'=>currentKey($account)];
+            redirectTo($home);
+        }
+        sleep(1);$error='Не удалось войти. Проверьте пароль и выбранный кабинет.';
+    }elseif(!$auth)stop(403);
 }
-if($action==='csv'){
-    if(!$auth)stop(403);
-    $rows=database()->query('SELECT * FROM responses ORDER BY created');
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename=responses.csv');
-    $out=fopen('php://output','wb');fwrite($out,"\xef\xbb\xbf");
-    $first=true;
-    foreach($rows as $row){
-        $p=json_decode($row['payload'],true);
-        $data=['id'=>$row['id'],'finished'=>$row['created'],'consent'=>$p['consent']]+$p['profile']+$p['answers'];
-        if($first){fputcsv($out,array_keys($data),';','"','');$first=false;}
-        fputcsv($out,array_map(fn($v)=>preg_match('/^\s*[=+@-]/u',$v)?"'".$v:$v,$data),';','"','');
+$title=$expert?'Кабинет эксперта':'Кабинет исследователя';
+function pageHead(){
+    global $title,$token,$auth;
+    ?><!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><?=$title?></title><style>
+    *{box-sizing:border-box}body{margin:4vw auto;padding:0 4vw;max-width:1440px;background:#faf8f1;color:#193e37;font:16px/1.55 system-ui}
+    h1,h2,h3{font:normal clamp(30px,4vw,48px)/1.1 Georgia}h2{font-size:30px}h3{font-size:23px}
+    article,details,section{background:white;border-radius:20px;padding:20px;margin:18px 0;overflow:auto}
+    summary{cursor:pointer;font-weight:600}a{color:#17665a;text-underline-offset:4px}nav,header,.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}header{justify-content:space-between}
+    button,input,select,textarea{font:inherit;padding:10px;border:1px solid #aac2b9;border-radius:9px;max-width:100%}button{background:#14574c;color:white;border:0;padding:12px 24px;cursor:pointer}
+    label{display:grid;gap:5px;margin:10px 0}table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+    td,th{padding:9px;border-bottom:1px solid #dae6df;text-align:left;min-width:94px;max-width:450px;overflow-wrap:anywhere;white-space:pre-wrap}
+    tr:nth-child(even){background:#f5f8f5}th{position:sticky;top:0;background:#e6efe8;z-index:1}td:first-child,th:first-child{position:sticky;left:0;background:#edf3ee;min-width:135px}th:first-child{z-index:2}
+    .scroll{max-height:65vh;overflow:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+    blockquote{margin:10px 0;padding:14px;background:#fff5e7;white-space:pre-wrap;overflow-wrap:anywhere}progress{accent-color:#287364;width:100%}strong{color:#94442e}
+    .save{position:sticky;bottom:0;background:#faf8f1;padding:12px 0}small{display:block;color:#42645b}
+    @media print{header form,button,nav{display:none}.scroll{max-height:none}}
+    </style><header><h1><?=$title?></h1>
+    <?php if($auth):?><form method="post"><input type="hidden" name="csrf" value="<?=$token?>"><button name="logout">Выйти</button></form><?php endif;?></header><?php
+}
+if(!$auth){
+    if($action!=='')stop(403);
+    pageHead();?>
+    <article style="max-width:440px"><form method="post"><input type="hidden" name="csrf" value="<?=$token?>">
+    <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+    <p role="alert"><?=$error?></p><button>Войти</button></form></article>
+    <a href="<?=$expert?'collect.php':'?role=expert'?>"><?=$expert?'Кабинет исследователя':'Кабинет эксперта'?></a><?php exit;
+}
+$_SESSION['until']=time()+1800;
+$db=database();
+$meta=json_decode(file_get_contents(__DIR__.'/scales.json'),true,12,JSON_THROW_ON_ERROR);
+$fields=['group'=>'Группа мотивов','tone'=>'Окраска','severity'=>'Выраженность проблемы','emotion'=>'Эмоциональность речи','defense'=>'Возможная защита и основания','conflict'=>'Несоответствия','note'=>'Комментарий'];
+if(!$expert){require __DIR__.'/research.php';exit;}
+if($action!=='')stop(403);
+$list=$db->prepare("SELECT r.id,r.payload,c.content FROM responses r LEFT JOIN study_codes c ON c.pid=r.id AND c.expert=? ORDER BY r.created,r.id");
+$list->execute([$role]);
+$queue=[];
+foreach($list as $r){
+    if((json_decode($r['payload'],true)['consent']??'')!=='study2')continue;
+    $ref=substr(hash_hmac('sha256',$r['id'],$keys[$role]),0,16);
+    $queue[$ref]=[$r['id'],json_decode($r['content']??'{}',true)];
+}
+$ref=$_GET['ref']??'';
+if($ref!==''&&!isset($queue[$ref]))stop(404);
+if($ref!==''){
+    [$pid,$codes]=$queue[$ref];
+    if($method==='POST'){
+        $new=[];
+        foreach($fields as $k=>$label)for($i=1;$i<=12;$i++){
+            $v=trim($_POST[$k.$i]??'');
+            if($v==='')continue;
+            checked(validText($v,1000));
+            if(in_array($k,['tone','severity']))checked(in_array($v,array_map('strval',range($k==='tone'?-3:0,$k==='tone'?3:6)),true));
+            $new[$k.$i]=$v;
+        }
+        $db->beginTransaction();
+        $db->prepare('DELETE FROM study_codes WHERE pid=? AND expert=?')->execute([$pid,$role]);
+        $db->prepare('INSERT INTO study_codes VALUES(?,?,?)')->execute([$pid,$role,json_encode($new,JSON_UNESCAPED_UNICODE)]);
+        $db->commit();
+        redirectTo($home.'&ref='.$ref.'&saved=1');
+    }
+}
+pageHead();
+echo '<p>Эксперт '.$role.' · <a href="'.$home.'">Все работы</a></p>';
+if($ref===''){
+    if(!$queue)echo '<article>Пока нет отправленных анкет.</article>';
+    foreach($queue as $key=>[$pid,$c]){
+        $done=0;
+        for($i=1;$i<=12;$i++)if(isset($c['tone'.$i],$c['severity'.$i],$c['group'.$i]))$done++;
+        echo '<article><a href="?role=expert&amp;ref='.$key.'">Работа '.substr((string)$key,0,8).'</a> · Основные поля заполнены для '.$done.' из 12 фраз</article>';
     }
     exit;
 }
-function esc($x){return htmlspecialchars((string)$x,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
-if(!in_array($action,['','view'],true))stop(404);
-if($action==='view'&&!$auth)stop(403);
-$page=max(1,(int)($_GET['page']??1));
-$entry=null;
-if($auth){$db=database();$count=$db->query('SELECT COUNT(*) FROM responses')->fetchColumn();}
-if($auth){
-    $pages=max(1,(int)ceil($count/20));
-    $page=min($page,$pages);
-    $offset=($page-1)*20;
-    if($action==='view'){
-        $id=$_GET['id']??'';
-        if(!is_string($id)||!preg_match('/^[a-f0-9]{64}$/D',$id))stop(404);
-        $q=$db->prepare('SELECT * FROM responses WHERE id=?');
-        $q->execute([$id]);$entry=$q->fetch(PDO::FETCH_ASSOC);
-        if(!$entry)stop(404);
-        $record=json_decode($entry['payload'],true,8,JSON_THROW_ON_ERROR);
-        $bank=json_decode(<<<'QUESTIONS'
-[["Порядок цветов"], ["Я нахожу в своей жизни больше радостных событий, чем тревожных или печальных", "Я делаю, как мне кажется, все возможное, чтобы достигнуть благополучия", "Я доволен тем, как я выгляжу (внешность, фигура)", "Я доволен условиями безопасности в месте моего проживания", "В основном мои поступки согласуются с моими жизненными ориентирами", "Я считаю, что жизнь весьма благосклонна ко мне", "Я удовлетворен своими успехами и достижениями", "Все, что случается в моей жизни, я воспринимаю спокойно", "Я удовлетворен уровнем своего дохода", "Я стремлюсь поступать так, чтобы не испытывать угрызений совести", "Обычно я пребываю в хорошем расположении духа", "Мне кажется, я делаю все для того, чтобы быть счастливым", "Можно сказать, что я уверенный человек", "Я удовлетворен своими жилищными условиями", "Я удовлетворен тем, в какой степени окружающие меня люди уважительно относятся ко мне", "Можно сказать, что по большому счету я счастлив", "Моя жизнь насыщена интересными событиями", "Я живу в согласии и гармонии с самим собой", "Меня удовлетворяют экологические условия жизни в моем микрорайоне", "Мои действия и поступки не противоречат моим нравственным ценностям", "Я с оптимизмом смотрю на свою жизнь", "Я всегда поступаю в соответствии со своими целями", "В целом, мне нравится мой характер", "Я стараюсь строить свою жизнь исходя из своих представлений о счастливой и благополучной жизни", "Я стараюсь находить позитивное в самых разных жизненных ситуациях", "Я прилагаю большие усилия для того, чтобы сделать свою жизнь лучше", "Я часто бываю весел", "Можно сказать, что я успешно работаю над собой", "Многое в моей жизни радует меня", "То, что я делаю в последнее время, меня вдохновляет", "Я полон сил и энергии", "Обычно я поступаю так, чтобы быть собой довольным", "То, что происходит в моей жизни, воодушевляет меня", "Я испытываю удовлетворенность от того, что моя жизнь наполнена смыслом и целями"], ["Моя жизнь обычно…", "Когда меня хвалят, я...", "Если возникает серьезная проблема, то я…", "Когда я думаю о том, что впереди…", "Чаще всего у меня не получается…", "В будущем мне предстоит...", "Если я добиваюсь успеха, причина чаще всего...", "Когда все против меня…", "Изменить свою жизнь к лучшему…", "Мир вокруг меня…", "Неудача заставляет меня...", "В наибольшей степени мне удается…"], ["Большинство моих знакомых считает меня любящим и преданным человеком", "Иногда я меняю свое поведение или образ мышления, чтобы не выделяться", "Как правило, я считаю себя в ответе за то, как я живу", "Меня не интересуют занятия, которые принесут результат в отдаленном будущем", "Мне приятно думать о том, что я совершил в прошлом и надеюсь совершить в будущем", "Когда я оглядываюсь назад, мне нравится, как сложилась моя жизнь", "Поддержание близких отношений было связано для меня с трудностями и разочарованиями", "Я не боюсь высказывать свое мнение, даже если оно противоречит мнению большинства", "Требования повседневной жизни часто угнетают меня", "В принципе, я считаю, что со временем узнаю о себе все больше и больше", "Я живу сегодняшним днем и не особо задумываюсь о будущем", "В целом я уверен в себе", "Мне часто бывает одиноко из-за того, что у меня мало друзей, с кем я могу поделиться своими проблемами", "На мои решения обычно не влияет то, что делают другие", "Я не очень вписываюсь в сообщество окружающих меня людей", "Я отношусь к тем людям, которым нравится пробовать все новое", "Я стараюсь сосредоточиться на настоящем, потому что будущее почти всегда приносит какие-то проблемы", "Мне кажется, что многие из моих знакомых преуспели в жизни больше, чем я", "Я люблю задушевные беседы с родными или друзьями", "Меня беспокоит то, что думают обо мне другие", "Я вполне справляюсь со своими повседневными заботами", "Я не хочу пробовать новые виды деятельности — моя жизнь и так меня устраивает", "Моя жизнь имеет смысл", "Если бы у меня была такая возможность, я бы многое в себе изменил", "Мне кажется важным быть хорошим слушателем, когда близкие друзья делятся со мной своими проблемами", "Для меня важнее быть в согласии с самим собой, чем получать одобрение окружающих", "Я часто чувствую, что мои обязанности угнетают меня", "Мне кажется, что новый опыт, способный изменить мои представления о себе и об окружающем мире, очень важен", "Мои повседневные дела часто кажутся мне банальными и незначительными", "В целом, я себе нравлюсь", "У меня не так много знакомых, готовых выслушать меня, когда мне нужно выговориться", "На меня оказывают влияние сильные люди", "Если бы я был несчастен в жизни, я предпринял бы эффективные меры, чтобы изменить ситуацию", "Если задуматься, то с годами я не стал намного лучше", "Я не очень хорошо осознаю, чего хочу достичь в жизни", "Я совершал ошибки, но: «всё, что не делается, всё к лучшему»", "Я считаю, что многое получаю от друзей", "Людям редко удается уговорить меня сделать то, чего я сам не хочу", "Я неплохо справляюсь со своими финансовыми делами", "На мой взгляд, человек способен расти и развиваться в любом возрасте", "Когда-то я ставил перед собой цели, но теперь это кажется мне пустой тратой времени", "Во многом я разочарован своими достижениями в жизни", "Мне кажется, что у большинства людей больше друзей, чем у меня", "Для меня важнее приспособиться к окружающим людям, чем в одиночку отстаивать свои принципы", "Я расстраиваюсь, когда не успеваю сделать все, что намечено на день", "Со временем я стал лучше разбираться в жизни, и это сделало меня более сильным и компетентным", "Мне доставляет удовольствие составлять планы на будущее и воплощать их в жизнь", "Как правило, я горжусь тем, какой я, и какой образ жизни я веду", "Окружающие считают меня отзывчивым человеком, у которого всегда найдется время для других", "Я уверен в своих суждениях, даже если они идут вразрез с общепринятым мнением", "Я умею рассчитывать свое время так, чтобы все делать в срок", "У меня есть ощущение, что с годами я стал лучше", "Я активно стараюсь осуществлять планы, которые составляю для себя", "Я завидую образу жизни многих людей", "У меня было мало теплых доверительных отношений с другими людьми", "Мне трудно высказывать свое мнение по спорным вопросам", "Я занятой человек, но я получаю удовольствие от того, что справляюсь с делами", "Я не люблю оказываться в новых ситуациях, когда нужно менять привычный для меня способ поведения", "Я не отношусь к людям, которые скитаются по жизни безо всякой цели", "Возможно, я отношусь к себе хуже, чем большинство людей", "Когда дело доходит до дружбы, я часто чувствую себя сторонним наблюдателем", "Я часто меняю свою точку зрения, если друзья или родные не согласны с ней", "Я не люблю строить планы на день, потому что никогда не успеваю сделать все запланированное", "Для меня жизнь — это непрерывный процесс познания и развития", "Мне иногда кажется, что я уже совершил в жизни все, что было можно", "Я часто просыпаюсь с мыслью о том, что жил неправильно", "Я знаю, что могу доверять моим друзьям, а они знают, что могут доверять мне", "Я не из тех, кто поддается давлению общества в том, как себя вести и как мыслить", "Мне удалось найти себе подходящее занятие и нужные мне отношения", "Мне нравится наблюдать, как с годами мои взгляды изменились и стали более зрелыми", "Цели, которые я ставил перед собой, чаще приносили мне радость, нежели разочарование", "В моем прошлом были взлеты и падения, но я не хотел бы ничего менять", "Мне трудно полностью раскрыться в общении с людьми", "Меня беспокоит, как окружающие оценивают то, что я выбираю в жизни", "Мне трудно обустроить свою жизнь так, как хотелось бы", "Я уже давно не пытаюсь изменить или улучшить свою жизнь", "Мне приятно думать о том, чего я достиг в жизни", "Когда я сравниваю себя со своими друзьями и знакомыми то понимаю, что я во многом лучше их", "Мы с моими друзьями относимся с сочувствием к проблемам друг друга", "Я сужу о себе исходя из того, что я считаю важным, а не из того, что считают важным другие", "Мне удалось создать себе такое жилище и такой образ жизни, которые мне очень нравятся", "Старого пса не научить новым трюкам", "Я не уверен, что мне стоит чего-то ждать от жизни", "Каждый имеет недостатки, но у меня их больше чем у других"], ["В неопределенных ситуациях я обычно верю, что все будет хорошо", "Меня не очень легко вывести из себя", "От будущего я не жду ничего особенно хорошего", "Я всегда с оптимизмом смотрю в будущее", "Общение с друзьями доставляет мне большое удовольствие", "Для меня важно всегда быть занятым", "Я не строю особенно оптимистических планов на будущее", "Меня нелегко расстроить", "Я редко надеюсь на то, что со мной произойдет что-то хорошее", "В целом я ожидаю, что со мной произойдет больше хорошего, чем плохого"], ["Ему важно мыслить творчески", "Всегда искать разные виды деятельности важно для него", "Для него важно иметь оригинальные идеи и формировать свои собственные суждения", "Риск, делающий жизнь захватывающей, важен для него", "Для него важно узнавать новое о вещах и явлениях и хорошо разбираться в них", "Ему важно испытывать разнообразные виды нового опыта"], ["Мне не сложно выражать свои эмоции словами", "Как правило, мне сложно посмотреть на ситуацию глазами другого человека", "В целом я очень целеустремленный человек", "Как правило, мне трудно контролировать свои эмоции", "В целом жизнь мне не кажется радостной", "Я могу эффективно взаимодействовать с людьми", "Я часто меняю свое мнение", "Бывает, я не могу понять, какую эмоцию испытываю", "Я считаю, что у меня много хороших качеств", "Мне обычно трудно отстаивать свои права", "Как правило, я могу повлиять на эмоциональное состояние другого человека", "В целом я вижу будущее в мрачном свете", "Близкие люди часто жалуются, что я плохо обращаюсь с ними", "Мне обычно трудно приспособиться к обстоятельствам", "В целом я могу справиться со стрессом", "Мне обычно трудно показать близким людям, что я их люблю", "Как правило, я могу «влезть в шкуру» другого человека и понять, что он чувствует", "Мне обычно трудно сохранять интерес к тому, что я делаю", "Если мне нужно, я всегда могу найти способ справиться со своими эмоциями", "В целом я доволен(-на) своей жизнью", "Я считаю, что умею договариваться с людьми", "Я часто влезаю во что-то, о чем потом жалею", "Я часто делаю паузу, чтобы разобраться в своих переживаниях", "Я верю, что у меня много сильных сторон", "Я склонен(-на) уступать, даже если знаю, что прав(а)", "Думаю, я совсем не могу влиять на чувства других людей", "Я верю, что у меня в жизни все будет хорошо", "Мне трудно поддерживать тесные эмоциональные связи даже с близкими людьми", "Как правило, я легко приспосабливаюсь к новым условиям", "Окружающие люди восхищаются моей способностью всегда оставаться спокойным(-ой)"], ["Как Вы оцениваете свой интеллект в баллах IQ?"], ["Я предпочел бы комплексную проблему простой проблеме", "Мне нравится нести ответственность за ситуацию, требующую глубокого осмысления", "С моей точки зрения, размышления — это не самое веселое занятие", "Я скорее сделаю что-нибудь, требующее немного осмысления, чем нечто, безусловно, бросающее вызов моим умственным способностям", "Я стараюсь предвосхищать и избегать те ситуации, где я буду вынужден глубоко осмысливать проблему", "Я получаю удовольствие от глубоких и длительных размышлений", "Я думаю лишь настолько глубоко, насколько это нужно", "Я предпочитаю размышлять о небольших, повседневных вопросах, чем о долгосрочных проектах", "Я люблю задачи, которые можно понять сразу, как только с ними начинаешь работать", "Мне нравится ориентироваться на мышление при «движении на вершину» (при развитии карьеры и достижении высокого положения в обществе)", "Я действительно наслаждаюсь задачей, которая предполагает нестандартные решения", "Изучение новых способов размышления и мыслительных операций вообще меня не прельщает", "Я предпочитаю, чтобы моя жизнь была наполнена головоломками, которые я должен решать", "Мне нравится идея абстрактного мышления", "Я бы предпочел такую задачу, которая интеллектуальна, сложна и важна, а не такую задачу, которая несколько важнее, но не требует особого интеллекта", "После решения задачи, потребовавшей от меня больших умственных усилий, я скорее чувствую облегчение, чем удовлетворение", "Для меня достаточно того, что интересующая меня вещь или инструмент работали; мне не важно, как и почему они работают", "Обычно я достигаю глубокого понимания тех или иных вопросов, даже если они лично меня не касаются"]]
-QUESTIONS
-        ,true,8,JSON_THROW_ON_ERROR);
-    }
-}
+$q=$db->prepare('SELECT payload FROM responses WHERE id=?');$q->execute([$pid]);
+$a=json_decode($q->fetchColumn(),true)['answers'];
 ?>
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Кабинет исследователя</title>
-<style>body{background:#f7f5ef;color:#183d39;font:17px/1.6 system-ui;margin:8vh auto;padding:1rem;max-width:640px}main{background:white;padding:6%;border-radius:24px}h1{font:normal clamp(26px,5vw,39px) Georgia}input,button,a{display:block;font:inherit;padding:.65rem 1rem;margin:1rem 0;border-radius:12px;border:1px solid #386a62;max-width:100%;box-sizing:border-box}button,a{background:#236359;color:white;text-decoration:none;cursor:pointer;width:fit-content}li{padding:.5rem;border-bottom:1px solid #ddd}details{border-top:1px solid #d5e0dc;padding:1rem 0}summary{cursor:pointer;font-weight:600}dd{margin:0 0 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}dt{color:#506967}li a,nav a{display:inline;background:transparent;color:#18564e;padding:0;border:0;text-decoration:underline}nav{display:flex;gap:1em;flex-wrap:wrap}li{overflow-wrap:anywhere}time{font-size:.87em}h2{font-size:1.28rem}</style>
-<main><h1>Кабинет исследователя</h1>
-<p><?=$config['enabled']?'Приём анкет открыт.':'Приём анкет отключён.'?></p><form method="post"><input type="hidden" name="csrf" value="<?=$token?>">
-<?php if(!$auth): ?>
-<label>Пароль<input required type="password" name="password" autocomplete="current-password"></label><button>Войти</button><?=$error?>
-<?php else: ?>
-<?php if($entry): ?>
-<nav><a href="?page=<?=$page?>">← К списку анкет</a></nav>
-<h2>Анкета <?=esc(substr($entry['id'],0,12))?></h2>
-<time><?=esc($entry['created'])?></time>
-<p>Версия согласия <?=esc($record['consent'])?></p>
-<details open><summary>Сведения об участнике</summary><dl>
-<?php foreach(['course'=>'Курс','direction'=>'Направление','gender'=>'Пол','age'=>'Возраст','work'=>'Работа','family'=>'Семейное положение','child_count'=>'Количество детей'] as $k=>$label):?>
-<dt><?=$label?></dt><dd><?=esc($record['profile'][$k]??'—')?></dd>
-<?php endforeach;?></dl></details>
-<?php foreach($bank as $i=>$questions): ?>
-<details><summary>Раздел <?=$i+1?> · <?=count($questions)?></summary><dl>
-<?php foreach($questions as $j=>$question):
-    $key='q'.$i.'_'.($j+1);
-    $v=$record['answers'][$key]??'—';
-    if($i===0)$v=implode(' → ',array_map(fn($n)=>['серый','синий','зелёный','красный','жёлтый','фиолетовый','коричневый','чёрный'][$n]??'?',str_split($v)));
-?>
-<dt><?=$j+1?>. <?=esc($question)?></dt><dd><?=esc($v)?></dd>
-<?php endforeach;?></dl></details>
-<?php endforeach;?>
-<?php else: ?>
-<p>Завершённых анкет <strong><?=$count?></strong></p>
-<?php if($count): ?><a href="?action=csv">Скачать ответы в CSV</a><h2>Анкеты</h2><ol start="<?=$offset+1?>">
-<?php foreach($db->query("SELECT id, created FROM responses ORDER BY created DESC,id LIMIT 20 OFFSET $offset") as $row): ?>
-<li><a href="?action=view&amp;id=<?=esc($row['id'])?>&amp;page=<?=$page?>">Открыть анкету <?=esc(substr($row['id'],0,12))?></a> · <time><?=esc($row['created'])?></time></li>
-<?php endforeach; ?></ol>
-<nav><?php if($page>1):?><a href="?page=<?=$page-1?>">Назад</a><?php endif;?>
-<span>Страница <?=$page?> из <?=$pages?></span>
-<?php if($page<$pages):?><a href="?page=<?=$page+1?>">Далее</a><?php endif;?></nav>
-<?php else:?><p>Здесь появятся ссылки на заполненные анкеты.</p><?php endif;?>
-<?php endif;?>
-<p>Время указано в UTC. Сеанс действует 30 минут.</p><button name="logout">Выйти</button>
-<?php endif; ?></form></main></html>
+<h2>Работа <?=esc(substr($ref,0,8))?></h2>
+<p>Оценивайте текст по согласованному кодировочному руководству. Окраска от −3 (отрицательная) до +3 (положительная), 0 означает нейтральную. Выраженность проблемы от 0 (не наблюдается) до 6 (максимальная). Если данных недостаточно, оставьте поле пустым. Для гипотез укажите основание в тексте.</p>
+<?php if(isset($_GET['saved']))echo '<strong>Оценки сохранены.</strong>';?>
+<form method="post"><input type="hidden" name="csrf" value="<?=$token?>">
+<?php for($i=1;$i<=12;$i++):?>
+<article><h3><?=$i?>. <?=esc($meta['questions'][2][$i-1])?></h3><blockquote><?=esc($a["q2_$i"])?></blockquote><div class="grid">
+<?php foreach($fields as $k=>$label):$name=$k.$i;$v=$codes[$name]??'';?>
+<label><?=$label?>
+<?php if($k==='tone'||$k==='severity'):?>
+<select name="<?=$name?>"><option value="">Не оценено</option>
+<?php foreach(($k==='tone'?range(-3,3):range(0,6)) as $n):?><option <?=$v===(string)$n?'selected':''?>><?=$n?></option><?php endforeach;?></select>
+<?php else:?><textarea maxlength="1000" name="<?=$name?>"><?=esc($v)?></textarea><?php endif;?></label>
+<?php endforeach;?></div></article><?php endfor;?>
+<div class="save"><button>Сохранить оценки</button> Можно сохранить часть работы и вернуться позже.</div></form>
+
