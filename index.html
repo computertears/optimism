@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://optimism-msu.duckdns.org; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'"><title>Эмоции и взгляд на жизнь · Факультет психологии МГУ</title><link rel="stylesheet" href="style.css?v=study2"><script defer src="brython.js"></script><script defer src="brython_stdlib.js"></script></head><body onload="brython()"><main id="screen" class="home"><h1>Эмоции и взгляд на жизнь</h1><p>Загружаем анкету…</p><noscript>Для работы анкеты разрешите выполнение скриптов в браузере.</noscript></main><template id="intro">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://optimism-msu.duckdns.org; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'"><title>Эмоции и взгляд на жизнь · Факультет психологии МГУ</title><link rel="stylesheet" href="style.css?v=study2"><script defer src="brython.js"></script><script defer src="brython_stdlib.js"></script></head><body onload="brython({indexedDB:false})"><main id="screen" class="home"><h1>Эмоции и взгляд на жизнь</h1><p>Загружаем анкету…</p><noscript>Для работы анкеты разрешите выполнение скриптов в браузере.</noscript></main><template id="intro">
 
 
 <section class=hero><div>
@@ -22,7 +22,7 @@
 <article><h3>Как это устроено</h3>Вы выберете близкие Вам ответы и закончите несколько фраз своими словами. Правильных ответов здесь нет.</article>
 <article><h3>Если нужно отвлечься</h3>Вернитесь по этой ссылке в том же браузере. Черновик останется на устройстве, пока Вы его не удалите.</article>
 <article><h3>Что останется у Вас</h3>Личный отчёт с вопросами для размышления. Его можно сохранить в PDF и перечитать через какое-то время.</article></div>
-<footer><a href="https://optimism-msu.duckdns.org/collect.php?role=expert">Кабинет эксперта</a><a href="https://optimism-msu.duckdns.org/collect.php">Кабинет исследователя</a></footer></template><template id="about">
+</template><template id="about">
 
 
 <h1>Перед началом</h1>
@@ -354,9 +354,9 @@
 <form id=quiz data-slot="method-local-7" method=post>
 
 
-<svg viewBox="0 0 360 150" style="max-width:480px"><path fill="#d4e6d9" stroke="#24665c" d="M15 120C120 120 125 15 180 15S240 120 345 120Z"/><text x="15" text-anchor="middle" y="140" font-size="12">55</text><text x="70" text-anchor="middle" y="140" font-size="12">70</text><text x="125" text-anchor="middle" y="140" font-size="12">85</text><text x="180" text-anchor="middle" y="140" font-size="12">100</text><text x="235" text-anchor="middle" y="140" font-size="12">115</text><text x="290" text-anchor="middle" y="140" font-size="12">130</text><text x="345" text-anchor="middle" y="140" font-size="12">145</text></svg>
+<img id="iqGraph" src="unnamed.png" alt="Распределение IQ от 55 до 145. Центр — 100. Между 85 и 115 — 68,2 процента." width="740" height="290" style="display:block;width:100%;height:auto;max-width:740px;margin:12px auto">
 <fieldset id="item-1"><small>1 / 1</small><h3 id="q7_1">Выберите число, которое на этом графике, как Вам кажется, отражает Ваш балл IQ?</h3>
-<p>Пояснение: балл от 85 до 115 имеют 68.2% людей (большинство). от 115 до 130 - 13.6%, так же как и от 70 до 85 и т.д. по рисунку. Нужно написать одно число</p><input aria-labelledby="q7_1" type=number min=55 max=145 name="q7_1" required value="">
+<p>На графике 68,2% значений находятся между 85 и 115. Введите одно целое число от 55 до 145.</p><input aria-labelledby="q7_1" type=number inputmode=numeric min=55 max=145 name="q7_1" required value="">
 </fieldset>
 
 <div class=actions><button class=light name=action value=back formnovalidate>Назад</button><button class=light name=action value=pause formnovalidate>На главную</button><button id=next name=action value=next >Далее →</button></div></form>
