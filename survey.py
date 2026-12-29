@@ -130,7 +130,7 @@ def chart(rows):
         groups.append((title,points))
     return groups
 
-def narrative(rows):
+def legacy_narrative(rows):
     # Compare only with the mathematical centre, never with a normative sample.
     pos={name:2*v-lo-hi for name,v,lo,hi,_ in rows}
     def choose(key,negative,neutral,positive):
@@ -329,26 +329,47 @@ def show(i):
     missing=[j for j in range(len(BANK[i])) if not a.get(key(i,j))]
     if i and answered and missing:d['item-'+str(missing[0]+1)].scrollIntoView()
 
+def narrative(rows,a):
+    scores={name:(value-low)/(high-low) for name,value,low,high,_ in rows}
+    def choose(key,upper,lower,mixed):
+        x=scores[key]
+        return upper if x>.60 else lower if x<.40 else mixed
+    future=choose('Диспозиционный оптимизм',
+        'Судя по ответам, даже когда исход ещё неясен, Вы чаще допускаете, что всё сложится удачно.',
+        'В ответах о будущем чувствуется осторожность. Похоже, рассчитывать заранее на хороший исход Вам бывает непросто.',
+        'В ответах о будущем нет явного перевеса в сторону хороших или плохих ожиданий.')
+    if int(a['q4_1'])>=4 and int(a['q4_10'])<=2:
+        future='В неопределённой ситуации Вы скорее верите в хороший исход. Но если говорить о будущем в целом, Вы сомневаетесь, что хороших событий будет больше. У этих двух ответов могут быть разные причины.'
+    today=choose('Эмоциональное благополучие','В повседневности Вы часто отмечали радость и приятные переживания.','В описании сегодняшней жизни Вы реже соглашались с фразами о радости и удовольствии.','Оценки приятных переживаний в повседневной жизни оказались ближе к середине шкалы.')
+    if scores['Диспозиционный оптимизм']>.6 and scores['Эмоциональное благополучие']<.4:
+        today+=' Надежда на будущее вполне может соседствовать с непростым настоящим.'
+    autonomy=choose('Автономия','Вы описываете себя как человека, которому удаётся сохранять своё мнение, даже если его не разделяют.','Судя по ответам, мнение окружающих может заметно влиять на Ваши решения.','По ответам трудно сказать, как часто Вам удаётся настоять на своём.')
+    selfview=choose('Самопринятие','В рассказе о себе Вы скорее принимаете и сильные стороны, и несовершенства.','Похоже, некоторые свои качества или прошлые решения Вам пока трудно принять.','Ваша оценка разных сторон себя неоднозначна.')
+    thought=scores['Самостоятельность мысли']
+    novelty=scores['Стимуляция']
+    values=('В портретах Вы чаще узнавали себя в стремлении разобраться во всём самостоятельно, чем в тяге к риску и смене впечатлений.' if thought-novelty>.15 else
+        'Из описаний Вам оказались ближе те, где человек ищет разнообразия и новых впечатлений, чем те, где он вырабатывает собственное мнение.' if novelty-thought>.15 else
+        'Вы примерно одинаково оценили своё сходство с теми, кто ценит самостоятельность мысли, и с теми, кто ищет новых впечатлений.')
+    thinking=choose('Потребность в познании','Вы также отметили, что Вам нравится подолгу обдумывать сложные задачи.','По Вашим ответам, длительные размышления над сложной задачей сами по себе редко доставляют Вам удовольствие.','В ответах про сложные задачи нет однозначного предпочтения.')
+    feelings=choose('Эмоциональный интеллект как черта','Вы довольно уверенно описываете то, как справляетесь с эмоциями и общаетесь с людьми.','В ответах о чувствах и общении Вы часто сомневались, что легко с этим справляетесь.','По Вашим ответам сложно однозначно судить об уверенности в обращении с чувствами.')
+    return [
+        ('Сегодня и через год',future+' '+today,'Вспомните ближайшее событие, которого Вы ждёте. Что в Ваших ожиданиях связано с сегодняшним настроением?'),
+        ('Своё решение',autonomy+' '+selfview,'Когда Вы в последний раз изменили решение после разговора с кем-то? Что Вас убедило?'),
+        ('Интерес к новому',values+' '+thinking,'Вспомните занятие, за которым Вы потеряли счёт времени. Что именно Вас увлекло?'),
+        ('Разговор о чувствах',feelings+' Это впечатление о собственных навыках. В конкретном разговоре многое зависит и от собеседника.','С кем Вам легче всего сказать, что Вы на самом деле чувствуете? Что помогает?')]
+
 def results():
     if any(not a.get(k) for k in FIELDS) or len(a.get('q0_1',''))!=8:
         return show(next((j for j,q in enumerate(BANK) if any(not a.get(key(j,k)) for k in range(len(q)))),0))
     rows=report(a)
-    out='<div class="spread"><button id="print">Печать / PDF</button><button class="light" id="exit">На главную</button></div><h1>Ваши результаты</h1><p>'+LEGEND+'</p><figure class="plot">'
-    for title,points in chart(rows):
-        out+=f'<section><h3>{title}</h3>'
-        for name,value,lo,hi,x in points:
-            out+=f'<div class="point"><span>{name}</span><div class="axis"><small>{lo}</small><div class="track"><i style="left:{x}%"></i></div><small>{hi}</small></div><strong>{value}</strong></div>'
-        out+='</section>'
-    c=color_result(a['q0_1'])
-    out+=f"""</figure><section class="chromatic"><div class="spread"><h2>Ваш выбор цветов</h2><strong>{c['score']} из 32</strong></div><p>Суммарное отклонение от аутогенной нормы</p><div class="bands">"""
-    for j,label in enumerate(c['labels'],1):
-        active='active' if j==c['level'] else ''
-        out+=f'<span class="{active}">{label}</span>'
-    out+=f"""</div><p>Ступень {c['level']} из 7. {c['note']}</p>"""
-    for label,colors in c['rows']:
-        out+='<div class="swatches"><span>'+label+'</span>'+''.join(f'<i style="background:{color}" title="{name}"></i>' for color,name in colors)+'</div>'
-    out+=' <small>'+c['explanation']+'</small></section><section class="story"><h2>Как связаны Ваши ответы</h2>'
-    out+=''.join('<p>'+t+'</p>' for t in narrative(rows))+'</section><small>Результаты не являются диагнозом.</small><aside id="receipt" role="status"></aside><button id="submitData">Отправить ответы исследователю</button><small></small>'
+    out='''<div class="spread"><button id="print">Печать / PDF</button><button class="light" id="exit">На главную</button></div>
+    <h1>Что Вы рассказали о себе</h1>
+    <p>Спасибо за время, которое Вы уделили исследованию. Прочитайте эти наблюдения и отметьте, с чем хочется поспорить. Ваш собственный пример может сказать о Вас больше, чем общая формулировка.</p>
+    <aside id="receipt" role="status"></aside><button id="submitData">Отправить ответы исследователю</button>
+    <section class="story">'''
+    for title,body,question in narrative(rows,a):
+        out+=f'<article><h2>{title}</h2><p>{body}</p><em>{question}</em></article>'
+    out+='''</section><h2>Как читать этот текст</h2><p>Это небольшой набор заданий, почти все они основаны на самоотчёте. На ответы могли повлиять настроение и то, какие ситуации вспомнились сегодня. Текст подготовлен с помощью ИИ и подобран по правилам в браузере. ИИ может ошибаться. Здесь нет диагноза, прогноза или сравнения с другими студентами. Свободные ответы автоматически не интерпретируются.</p>'''
     mount('report',out+'<p><button id="erase" class="light">Удалить с устройства</button></p>')
     save(9)
     submission()
